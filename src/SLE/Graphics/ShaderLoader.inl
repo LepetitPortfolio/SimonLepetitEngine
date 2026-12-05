@@ -14,7 +14,6 @@ Shader* ShaderLoader::LoadVertexFragmentShader(std::string _ShaderName, const ch
 	ReflectShaderBindings(ShaderType::VERTEX_SHADER, vertexShaderSettings.ShaderCode, &bindings);
 	ReflectShaderBindings(ShaderType::FRAGMENT_SHADER, fragmentShaderSettings.ShaderCode, &bindings);
 
-	
 	ShaderSettings shaderSettings{};
 	shaderSettings.ShaderName = _ShaderName;
 	shaderSettings.Bindings = bindings;
