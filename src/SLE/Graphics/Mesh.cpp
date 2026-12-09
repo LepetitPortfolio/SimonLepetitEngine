@@ -62,8 +62,8 @@ void Mesh::Draw(Transform* _Transform, VulkanFrameInfo& _FrameInfo)
 	scissor.extent = extent;
 	vkCmdSetScissor(cmd, 0, 1, &scissor);
 
-	//vkCmdDrawIndexed(cmd, static_cast<uint32_t>(m_Model->GetIndices().size()), 1, 0, 0, 0);
-	vkCmdDraw(cmd, 3, 1, 0, 0);
+	vkCmdDrawIndexed(cmd, static_cast<uint32_t>(m_Model->GetIndices().size()), 1, 0, 0, 0);
+	//vkCmdDraw(cmd, 3, 1, 0, 0);
 }
 
 void Mesh::Cleanup()
