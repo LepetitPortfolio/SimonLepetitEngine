@@ -11,58 +11,6 @@
 #include <array>
 #include <vector>
 
-struct Vertex : public IVulkanDescription
-{
-public:
-
-	glm::vec3 Position{};
-	glm::vec3 Color{};
-	glm::vec3 Normal{};
-	glm::vec2 UV{};
-
-	static std::vector<VkVertexInputBindingDescription> GetBindingDescription()
-	{
-		std::vector<VkVertexInputBindingDescription> bindingDescriptions{1};
-		bindingDescriptions[0].binding = 0;
-		bindingDescriptions[0].stride = sizeof(Vertex);
-		bindingDescriptions[0].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
-
-		return bindingDescriptions;
-	}
-
-	static std::vector<VkVertexInputAttributeDescription> GetAttributeDescriptions()
-	{
-		std::vector<VkVertexInputAttributeDescription> attributeDescriptions(4);
-
-		attributeDescriptions[0].binding = 0;
-		attributeDescriptions[0].location = 0;
-		attributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT;
-		attributeDescriptions[0].offset = offsetof(Vertex, Position);
-
-		attributeDescriptions[1].binding = 0;
-		attributeDescriptions[1].location = 1;
-		attributeDescriptions[1].format = VK_FORMAT_R32G32B32_SFLOAT;
-		attributeDescriptions[1].offset = offsetof(Vertex, Color);
-
-		attributeDescriptions[2].binding = 0;
-		attributeDescriptions[2].location = 2;
-		attributeDescriptions[2].format = VK_FORMAT_R32G32B32_SFLOAT;
-		attributeDescriptions[2].offset = offsetof(Vertex, Normal);
-
-		attributeDescriptions[3].binding = 0;
-		attributeDescriptions[3].location = 3;
-		attributeDescriptions[3].format = VK_FORMAT_R32G32_SFLOAT;
-		attributeDescriptions[3].offset = offsetof(Vertex, UV);
-
-		return attributeDescriptions;
-	}
-
-	bool operator==(const Vertex& _Other) const
-	{
-		return (Position == _Other.Position) && (Color == _Other.Color) && (Normal == _Other.Normal) && (UV == _Other.UV);
-	}
-};
-
 struct EmptyVertex : public IVulkanDescription
 {
 
@@ -90,9 +38,9 @@ struct EmptyVertex : public IVulkanDescription
 };
 
 // Basic _Vertex with position only
-struct BasicVertex : public IVulkanDescription 
+struct BasicVertex : EmptyVertex
 {
-    glm::vec3 Position;
+    glm::vec3 Position{};
 
     static std::vector<VkVertexInputBindingDescription> GetBindingDescription()
     {
@@ -123,10 +71,9 @@ struct BasicVertex : public IVulkanDescription
 };
 
 // Vertex with position and Color
-struct ColoredVertex : public IVulkanDescription
+struct ColoredVertex : public BasicVertex
 {
-    glm::vec3 Position;
-    glm::vec3 Color;
+    glm::vec3 Color{};
 
     static std::vector<VkVertexInputBindingDescription> GetBindingDescription()
     {
@@ -162,11 +109,9 @@ struct ColoredVertex : public IVulkanDescription
 };
 
 // Standard _Vertex with position, Color, and texture coordinates (your current Vertex)
-struct StandardVertex 
+struct StandardVertex : public ColoredVertex
 {
-    glm::vec3 Position;
-    glm::vec3 Color;
-    glm::vec2 UV;
+    glm::vec2 UV{};
 
     static std::vector<VkVertexInputBindingDescription> GetBindingDescription()
     {
@@ -206,6 +151,56 @@ struct StandardVertex
     }
 };
 
+
+struct Vertex : public StandardVertex
+{
+public:
+
+    glm::vec3 Normal{};
+
+
+    static std::vector<VkVertexInputBindingDescription> GetBindingDescription()
+    {
+        std::vector<VkVertexInputBindingDescription> bindingDescriptions{ 1 };
+        bindingDescriptions[0].binding = 0;
+        bindingDescriptions[0].stride = sizeof(Vertex);
+        bindingDescriptions[0].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+        return bindingDescriptions;
+    }
+
+    static std::vector<VkVertexInputAttributeDescription> GetAttributeDescriptions()
+    {
+        std::vector<VkVertexInputAttributeDescription> attributeDescriptions(4);
+
+        attributeDescriptions[0].binding = 0;
+        attributeDescriptions[0].location = 0;
+        attributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT;
+        attributeDescriptions[0].offset = offsetof(Vertex, Position);
+
+        attributeDescriptions[1].binding = 0;
+        attributeDescriptions[1].location = 1;
+        attributeDescriptions[1].format = VK_FORMAT_R32G32B32_SFLOAT;
+        attributeDescriptions[1].offset = offsetof(Vertex, Color);
+
+        attributeDescriptions[2].binding = 0;
+        attributeDescriptions[2].location = 2;
+        attributeDescriptions[2].format = VK_FORMAT_R32G32B32_SFLOAT;
+        attributeDescriptions[2].offset = offsetof(Vertex, Normal);
+
+        attributeDescriptions[3].binding = 0;
+        attributeDescriptions[3].location = 3;
+        attributeDescriptions[3].format = VK_FORMAT_R32G32_SFLOAT;
+        attributeDescriptions[3].offset = offsetof(Vertex, UV);
+
+        return attributeDescriptions;
+    }
+
+    bool operator==(const Vertex& _Other) const
+    {
+        return (Position == _Other.Position) && (Color == _Other.Color) && (Normal == _Other.Normal) && (UV == _Other.UV);
+    }
+};
 
 namespace std
 {
