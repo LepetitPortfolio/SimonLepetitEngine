@@ -31,7 +31,7 @@ struct EmptyVertex : public IVulkanDescription
         return attributeDescriptions;
     }
 
-    static EmptyVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, EmptyVertex* _OutVertex = nullptr)
+    static EmptyVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize, EmptyVertex* _OutVertex = nullptr)
     {
         if (!_OutVertex)
         {
@@ -79,18 +79,13 @@ struct BasicVertex : EmptyVertex
         return attributeDescriptions;
     }
 
-    static BasicVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, BasicVertex* _OutVertex = nullptr)
+    static BasicVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize, BasicVertex* _OutVertex = nullptr)
     {
         uint64_t vertexSize = sizeof(BasicVertex);
 
         if (!_OutVertex)
         {
             _OutVertex = new BasicVertex();
-        }
-
-        if (_VertexSize == 0)
-        {
-            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
@@ -144,18 +139,13 @@ struct ColoredVertex : public BasicVertex
         return attributeDescriptions;
     }
 
-    static ColoredVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, ColoredVertex* _OutVertex = nullptr)
+    static ColoredVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize, ColoredVertex* _OutVertex = nullptr)
     {
         uint64_t vertexSize = sizeof(ColoredVertex);
 
         if (!_OutVertex)
         {
             _OutVertex = new ColoredVertex();
-        }
-
-        if (_VertexSize == 0)
-        {
-            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
@@ -215,18 +205,13 @@ struct StandardVertex : public ColoredVertex
         return attributeDescriptions;
     }
 
-    static StandardVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, StandardVertex* _OutVertex = nullptr)
+    static StandardVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize, StandardVertex* _OutVertex = nullptr)
     {
         uint64_t vertexSize = sizeof(StandardVertex);
 
         if (!_OutVertex)
         {
             _OutVertex = new StandardVertex();
-        }
-
-        if (_VertexSize == 0)
-        {
-            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
@@ -294,7 +279,7 @@ public:
         return attributeDescriptions;
     }
 
-    static Vertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, Vertex* _OutVertex = nullptr)
+    static Vertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize, Vertex* _OutVertex = nullptr)
     {
         
         uint64_t vertexSize = sizeof(Vertex);
@@ -302,11 +287,6 @@ public:
         if(!_OutVertex)
         {
             _OutVertex = new Vertex();
-        }
-
-        if (_VertexSize == 0)
-        {
-            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
