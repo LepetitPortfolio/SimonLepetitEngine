@@ -40,7 +40,7 @@ struct EmptyVertex : public IVulkanDescription
 
         if (_VertexSize == 0)
         {
-			_VertexSize = sizeof(EmptyVertex);
+            _VertexSize = sizeof(_Vertex);
         }
 
         return *_OutVertex;
@@ -90,7 +90,7 @@ struct BasicVertex : EmptyVertex
 
         if (_VertexSize == 0)
         {
-            _VertexSize = sizeof(EmptyVertex);
+            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
@@ -155,7 +155,7 @@ struct ColoredVertex : public BasicVertex
 
         if (_VertexSize == 0)
         {
-            _VertexSize = sizeof(EmptyVertex);
+            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
@@ -222,6 +222,11 @@ struct StandardVertex : public ColoredVertex
         if (!_OutVertex)
         {
             _OutVertex = new StandardVertex();
+        }
+
+        if (_VertexSize == 0)
+        {
+            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
@@ -301,7 +306,7 @@ public:
 
         if (_VertexSize == 0)
         {
-            _VertexSize = sizeof(EmptyVertex);
+            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
