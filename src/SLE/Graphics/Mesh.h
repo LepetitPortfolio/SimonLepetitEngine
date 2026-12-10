@@ -42,6 +42,11 @@ protected:
 	// Les sets de descripteurs lient des ressources (buffers, textures) à des bindings dans les shaders.
 	VkDescriptorPool m_DescriptorPool;
 
+	VkBuffer m_ConvertedVertexBuffer = VK_NULL_HANDLE;
+	VkDeviceMemory m_ConvertedVertexBufferMemory = VK_NULL_HANDLE;
+
+	void CreateConvertedVertexBuffer();
+
 	void UpdateDescriptorSets();
 
 	void CreateUniformBuffers();

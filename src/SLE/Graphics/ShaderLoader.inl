@@ -29,6 +29,8 @@ Shader* ShaderLoader::LoadVertexFragmentShader(std::string _ShaderName, const ch
 	shaderSettings.VertexInputBindingDescriptions = T::GetBindingDescription();
 	shaderSettings.VertexInputAttributeDescriptions = T::GetAttributeDescriptions();
 
+	shaderSettings.VertexSize = sizeof(T);
+
 	Shader* shader = new Shader(shaderSettings);
 	
 //	vkDestroyShaderModule(GlobalFunctionLibrary::GetVulkanDevice(), vertShaderModule, nullptr);

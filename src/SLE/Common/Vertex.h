@@ -31,6 +31,16 @@ struct EmptyVertex : public IVulkanDescription
         return attributeDescriptions;
     }
 
+    static EmptyVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), EmptyVertex* _OutVertex = nullptr)
+    {
+        if (!_OutVertex)
+        {
+            _OutVertex = new EmptyVertex();
+        }
+
+        return *_OutVertex;
+    }
+
     bool operator==(const EmptyVertex& _Other) const
     {
         return true;
@@ -62,6 +72,27 @@ struct BasicVertex : EmptyVertex
         attributeDescriptions[0].offset = offsetof(BasicVertex, Position);
 
         return attributeDescriptions;
+    }
+
+    static BasicVertex ToVertexType(const BasicVertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), BasicVertex* _OutVertex = nullptr)
+    {
+        uint64_t vertexSize = sizeof(BasicVertex);
+
+        if (!_OutVertex)
+        {
+            _OutVertex = new BasicVertex();
+        }
+
+        if (_VertexSize < vertexSize)
+        {
+            EmptyVertex::ToVertexType(_Vertex, _VertexSize, _OutVertex);
+        }
+        else
+        {
+            _OutVertex->Position = _Vertex.Position;
+        }
+
+        return *_OutVertex;
     }
 
     bool operator==(const BasicVertex& _Other) const 
@@ -100,6 +131,28 @@ struct ColoredVertex : public BasicVertex
         attributeDescriptions[1].offset = offsetof(ColoredVertex, Color);
 
         return attributeDescriptions;
+    }
+
+    static ColoredVertex ToVertexType(const ColoredVertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), ColoredVertex* _OutVertex = nullptr)
+    {
+        uint64_t vertexSize = sizeof(ColoredVertex);
+
+        if (!_OutVertex)
+        {
+            _OutVertex = new ColoredVertex();
+        }
+
+        if (_VertexSize < vertexSize)
+        {
+            BasicVertex::ToVertexType(_Vertex, _VertexSize, _OutVertex);
+        }
+        else
+        {
+            _OutVertex->Position = _Vertex.Position;
+            _OutVertex->Color = _Vertex.Color;
+        }
+
+        return *_OutVertex;
     }
 
     bool operator==(const ColoredVertex& _Other) const 
@@ -143,6 +196,30 @@ struct StandardVertex : public ColoredVertex
         attributeDescriptions[2].offset = offsetof(StandardVertex, UV);
 
         return attributeDescriptions;
+    }
+
+    static StandardVertex ToVertexType(const StandardVertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), StandardVertex* _OutVertex = nullptr)
+    {
+        uint64_t vertexSize = sizeof(StandardVertex);
+
+        if (!_OutVertex)
+        {
+            _OutVertex = new StandardVertex();
+        }
+
+        if (_VertexSize < vertexSize)
+        {
+            ColoredVertex::ToVertexType(_Vertex, _VertexSize, _OutVertex);
+        }
+        else
+        {
+            _OutVertex->Position = _Vertex.Position;
+            _OutVertex->Color = _Vertex.Color;
+            _OutVertex->UV = _Vertex.UV;
+
+        }
+
+        return *_OutVertex;
     }
 
     bool operator==(const StandardVertex& _Other) const
@@ -194,6 +271,32 @@ public:
         attributeDescriptions[3].offset = offsetof(Vertex, UV);
 
         return attributeDescriptions;
+    }
+
+    static Vertex ToVertexType(const Vertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), Vertex* _OutVertex = nullptr)
+    {
+        
+        uint64_t vertexSize = sizeof(Vertex);
+
+        if(!_OutVertex)
+        {
+            _OutVertex = new Vertex();
+        }
+
+        if (_VertexSize < vertexSize)
+        {
+			StandardVertex::ToVertexType(_Vertex, _VertexSize, _OutVertex);
+        }
+		else
+        {
+			_OutVertex->Position = _Vertex.Position;
+			_OutVertex->Color = _Vertex.Color;
+			_OutVertex->UV = _Vertex.UV;
+            _OutVertex->Normal = _Vertex.Normal;
+        }
+
+		return *_OutVertex;
+
     }
 
     bool operator==(const Vertex& _Other) const

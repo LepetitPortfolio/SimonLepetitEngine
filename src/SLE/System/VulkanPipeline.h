@@ -45,6 +45,8 @@ struct ShaderSettings
 	std::vector<VkVertexInputBindingDescription> VertexInputBindingDescriptions;
 	std::vector<VkVertexInputAttributeDescription> VertexInputAttributeDescriptions;
 
+	uint64_t VertexSize = 0;
+
 };
 
 class VulkanPipeline

@@ -17,6 +17,8 @@ Mesh::Mesh(Model* _Model, Shader* _Shader, Texture* _Texture)
 	m_Shader = _Shader;
 	m_Texture = _Texture;
 
+	CreateConvertedVertexBuffer();
+
 	CreateUniformBuffers();
 
 	CreateDescriptorPool();
@@ -39,7 +41,7 @@ void Mesh::Draw(Transform* _Transform, VulkanFrameInfo& _FrameInfo)
 
 	vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,m_Shader->GetPipelineLayout(), 0, 1, &m_DescriptorSets[_FrameInfo.CurrentFrameIndexInFlight], 0, nullptr);
 
-	VkBuffer vertexBuffers[] = { m_Model->GetVertexBuffer() };
+	VkBuffer vertexBuffers[] = { m_ConvertedVertexBuffer };
 	VkDeviceSize offsets[] = { 0 };
 	vkCmdBindVertexBuffers(cmd, 0, 1, vertexBuffers, offsets);
 
@@ -86,6 +88,8 @@ void Mesh::Cleanup()
 
 		GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager()->DestroyBuffer(m_UniformBuffers[i], m_UniformBuffersMemory[i]);
 	}
+
+	GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager()->DestroyBuffer(m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
 
 	if (m_DescriptorPool != VK_NULL_HANDLE)
 	{
@@ -181,6 +185,77 @@ void Mesh::UpdateDescriptorSets()
 		vkUpdateDescriptorSets(vulkanDevice->GetLogicalDevice(), static_cast<uint32_t>(writeDescriptorSets.size()), writeDescriptorSets.data(), 0, nullptr);
 	}
 
+}
+
+void Mesh::CreateConvertedVertexBuffer()
+{
+
+	switch (m_Shader->GetVertexSize())
+	{
+		case sizeof(EmptyVertex) :
+		{
+			std::vector<EmptyVertex> emptyVertices;
+			emptyVertices.reserve(m_Model->GetVertices().size());
+			for (const StandardVertex& v : m_Model->GetVertices())
+			{
+				emptyVertices.push_back(EmptyVertex::FromStandard(v));
+			}
+			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
+			bufferManager->CreateVertexBuffer(emptyVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
+			return;
+		}
+		case sizeof(BasicVertex) :
+		{
+			std::vector<BasicVertex> basicVertices;
+			basicVertices.reserve(m_Model->GetVertices().size());
+			for (const StandardVertex& v : m_Model->GetVertices())
+			{
+				basicVertices.push_back(BasicVertex::FromStandard(v));
+			}
+			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
+			bufferManager->CreateVertexBuffer(basicVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
+			return;
+		}
+		case sizeof(ColoredVertex) :
+		{
+			std::vector<ColoredVertex> coloredVertices;
+			coloredVertices.reserve(m_Model->GetVertices().size());
+			for (const StandardVertex& v : m_Model->GetVertices())
+			{
+				coloredVertices.push_back(ColoredVertex::FromStandard(v));
+			}
+			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
+			bufferManager->CreateVertexBuffer(coloredVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
+			return;
+		}
+		case sizeof(StandardVertex) :
+		{
+			std::vector<StandardVertex> standardVertices;
+			standardVertices.reserve(m_Model->GetVertices().size());
+			for (const StandardVertex& v : m_Model->GetVertices())
+			{
+				standardVertices.push_back(v);
+			}
+			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
+			bufferManager->CreateVertexBuffer(standardVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
+			return;
+		}
+		case sizeof(Vertex) :
+		{
+			std::vector<Vertex> vertexVertices;
+			vertexVertices.reserve(m_Model->GetVertices().size());
+			for (const StandardVertex& v : m_Model->GetVertices())
+			{
+				vertexVertices.push_back(Vertex::FromStandard(v));
+			}
+			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
+			bufferManager->CreateVertexBuffer(vertexVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
+			return;
+		}
+		default:
+			Err() << "Mesh: Type de vertex non supporté par le pipeline !" << std::endl;
+			return; 
+	}
 }
 
 void Mesh::CreateUniformBuffers()
