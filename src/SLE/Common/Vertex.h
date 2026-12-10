@@ -88,6 +88,12 @@ struct BasicVertex : EmptyVertex
             _OutVertex = new BasicVertex();
         }
 
+        if (_VertexSize == 0)
+        {
+            _VertexSize = sizeof(_Vertex);
+        }
+
+
         if (_VertexSize < vertexSize)
         {
             EmptyVertex::ToVertexType(_Vertex, _VertexSize, _OutVertex);
@@ -146,6 +152,11 @@ struct ColoredVertex : public BasicVertex
         if (!_OutVertex)
         {
             _OutVertex = new ColoredVertex();
+        }
+
+        if (_VertexSize == 0)
+        {
+            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
@@ -212,6 +223,11 @@ struct StandardVertex : public ColoredVertex
         if (!_OutVertex)
         {
             _OutVertex = new StandardVertex();
+        }
+
+        if (_VertexSize == 0)
+        {
+            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
@@ -287,6 +303,11 @@ public:
         if(!_OutVertex)
         {
             _OutVertex = new Vertex();
+        }
+
+        if (_VertexSize == 0)
+        {
+            _VertexSize = sizeof(_Vertex);
         }
 
         if (_VertexSize < vertexSize)
