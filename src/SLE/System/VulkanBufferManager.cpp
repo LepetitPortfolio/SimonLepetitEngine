@@ -98,7 +98,79 @@ void VulkanBufferManager::CreateIndexBuffer(const std::vector<uint32_t>& _Indice
     vkFreeMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, nullptr);
 }
 
+void VulkanBufferManager::CreateVertexBuffer(const std::vector<EmptyVertex>& _Vertices, VkBuffer& _VertexBuffer, VkDeviceMemory& _VertexBufferMemory)
+{
+    VkDeviceSize bufferSize = sizeof(_Vertices[0]) * _Vertices.size();
+
+    VkBuffer stagingBuffer;
+    VkDeviceMemory stagingBufferMemory;
+    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory);
+    void* data;
+    vkMapMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, 0, bufferSize, 0, &data);
+    memcpy(data, _Vertices.data(), (size_t)bufferSize);
+    vkUnmapMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory);
+    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, _VertexBuffer, _VertexBufferMemory);
+    CopyBuffer(stagingBuffer, _VertexBuffer, bufferSize);
+
+    vkDestroyBuffer(m_VulkanDevice->GetLogicalDevice(), stagingBuffer, nullptr);
+    vkFreeMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, nullptr);
+}
+
+void VulkanBufferManager::CreateVertexBuffer(const std::vector<BasicVertex>& _Vertices, VkBuffer& _VertexBuffer, VkDeviceMemory& _VertexBufferMemory)
+{
+    VkDeviceSize bufferSize = sizeof(_Vertices[0]) * _Vertices.size();
+
+    VkBuffer stagingBuffer;
+    VkDeviceMemory stagingBufferMemory;
+    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory);
+    void* data;
+    vkMapMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, 0, bufferSize, 0, &data);
+    memcpy(data, _Vertices.data(), (size_t)bufferSize);
+    vkUnmapMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory);
+    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, _VertexBuffer, _VertexBufferMemory);
+    CopyBuffer(stagingBuffer, _VertexBuffer, bufferSize);
+
+    vkDestroyBuffer(m_VulkanDevice->GetLogicalDevice(), stagingBuffer, nullptr);
+    vkFreeMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, nullptr);
+}
+
+void VulkanBufferManager::CreateVertexBuffer(const std::vector<ColoredVertex>& _Vertices, VkBuffer& _VertexBuffer, VkDeviceMemory& _VertexBufferMemory)
+{
+    VkDeviceSize bufferSize = sizeof(_Vertices[0]) * _Vertices.size();
+
+    VkBuffer stagingBuffer;
+    VkDeviceMemory stagingBufferMemory;
+    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory);
+    void* data;
+    vkMapMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, 0, bufferSize, 0, &data);
+    memcpy(data, _Vertices.data(), (size_t)bufferSize);
+    vkUnmapMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory);
+    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, _VertexBuffer, _VertexBufferMemory);
+    CopyBuffer(stagingBuffer, _VertexBuffer, bufferSize);
+
+    vkDestroyBuffer(m_VulkanDevice->GetLogicalDevice(), stagingBuffer, nullptr);
+    vkFreeMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, nullptr);
+}
+
 void VulkanBufferManager::CreateVertexBuffer(const std::vector<StandardVertex>& _Vertices, VkBuffer& _VertexBuffer, VkDeviceMemory& _VertexBufferMemory) 
+{
+    VkDeviceSize bufferSize = sizeof(_Vertices[0]) * _Vertices.size();
+
+    VkBuffer stagingBuffer;
+    VkDeviceMemory stagingBufferMemory;
+    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory);
+    void* data;
+    vkMapMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, 0, bufferSize, 0, &data);
+    memcpy(data, _Vertices.data(), (size_t)bufferSize);
+    vkUnmapMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory);
+    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, _VertexBuffer, _VertexBufferMemory);
+    CopyBuffer(stagingBuffer, _VertexBuffer, bufferSize);
+
+    vkDestroyBuffer(m_VulkanDevice->GetLogicalDevice(), stagingBuffer, nullptr);
+    vkFreeMemory(m_VulkanDevice->GetLogicalDevice(), stagingBufferMemory, nullptr);
+}
+
+void VulkanBufferManager::CreateVertexBuffer(const std::vector<Vertex>& _Vertices, VkBuffer& _VertexBuffer, VkDeviceMemory& _VertexBufferMemory)
 {
     VkDeviceSize bufferSize = sizeof(_Vertices[0]) * _Vertices.size();
 

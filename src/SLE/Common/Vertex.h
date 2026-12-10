@@ -31,11 +31,16 @@ struct EmptyVertex : public IVulkanDescription
         return attributeDescriptions;
     }
 
-    static EmptyVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), EmptyVertex* _OutVertex = nullptr)
+    static EmptyVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, EmptyVertex* _OutVertex = nullptr)
     {
         if (!_OutVertex)
         {
             _OutVertex = new EmptyVertex();
+        }
+
+        if (_VertexSize == 0)
+        {
+			_VertexSize = sizeof(EmptyVertex);
         }
 
         return *_OutVertex;
@@ -74,7 +79,7 @@ struct BasicVertex : EmptyVertex
         return attributeDescriptions;
     }
 
-    static BasicVertex ToVertexType(const BasicVertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), BasicVertex* _OutVertex = nullptr)
+    static BasicVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, BasicVertex* _OutVertex = nullptr)
     {
         uint64_t vertexSize = sizeof(BasicVertex);
 
@@ -83,13 +88,19 @@ struct BasicVertex : EmptyVertex
             _OutVertex = new BasicVertex();
         }
 
+        if (_VertexSize == 0)
+        {
+            _VertexSize = sizeof(EmptyVertex);
+        }
+
         if (_VertexSize < vertexSize)
         {
             EmptyVertex::ToVertexType(_Vertex, _VertexSize, _OutVertex);
         }
         else
         {
-            _OutVertex->Position = _Vertex.Position;
+            const BasicVertex* vertexCast = static_cast<const BasicVertex*>(&_Vertex);
+            _OutVertex->Position = vertexCast->Position;
         }
 
         return *_OutVertex;
@@ -133,7 +144,7 @@ struct ColoredVertex : public BasicVertex
         return attributeDescriptions;
     }
 
-    static ColoredVertex ToVertexType(const ColoredVertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), ColoredVertex* _OutVertex = nullptr)
+    static ColoredVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, ColoredVertex* _OutVertex = nullptr)
     {
         uint64_t vertexSize = sizeof(ColoredVertex);
 
@@ -142,14 +153,20 @@ struct ColoredVertex : public BasicVertex
             _OutVertex = new ColoredVertex();
         }
 
+        if (_VertexSize == 0)
+        {
+            _VertexSize = sizeof(EmptyVertex);
+        }
+
         if (_VertexSize < vertexSize)
         {
             BasicVertex::ToVertexType(_Vertex, _VertexSize, _OutVertex);
         }
         else
         {
-            _OutVertex->Position = _Vertex.Position;
-            _OutVertex->Color = _Vertex.Color;
+            const ColoredVertex* vertexCast = static_cast<const ColoredVertex*>(&_Vertex);
+            _OutVertex->Position = vertexCast->Position;
+            _OutVertex->Color = vertexCast->Color;
         }
 
         return *_OutVertex;
@@ -198,7 +215,7 @@ struct StandardVertex : public ColoredVertex
         return attributeDescriptions;
     }
 
-    static StandardVertex ToVertexType(const StandardVertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), StandardVertex* _OutVertex = nullptr)
+    static StandardVertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, StandardVertex* _OutVertex = nullptr)
     {
         uint64_t vertexSize = sizeof(StandardVertex);
 
@@ -213,10 +230,10 @@ struct StandardVertex : public ColoredVertex
         }
         else
         {
-            _OutVertex->Position = _Vertex.Position;
-            _OutVertex->Color = _Vertex.Color;
-            _OutVertex->UV = _Vertex.UV;
-
+            const StandardVertex* vertexCast = static_cast<const StandardVertex*>(&_Vertex);
+            _OutVertex->Position = vertexCast->Position;
+            _OutVertex->Color = vertexCast->Color;
+            _OutVertex->UV = vertexCast->UV;
         }
 
         return *_OutVertex;
@@ -227,7 +244,6 @@ struct StandardVertex : public ColoredVertex
         return Position == _Other.Position && Color == _Other.Color && UV == _Other.UV;
     }
 };
-
 
 struct Vertex : public StandardVertex
 {
@@ -273,7 +289,7 @@ public:
         return attributeDescriptions;
     }
 
-    static Vertex ToVertexType(const Vertex& _Vertex, uint64_t _VertexSize = sizeof(_Vertex), Vertex* _OutVertex = nullptr)
+    static Vertex ToVertexType(const EmptyVertex& _Vertex, uint64_t _VertexSize = 0, Vertex* _OutVertex = nullptr)
     {
         
         uint64_t vertexSize = sizeof(Vertex);
@@ -283,16 +299,22 @@ public:
             _OutVertex = new Vertex();
         }
 
+        if (_VertexSize == 0)
+        {
+            _VertexSize = sizeof(EmptyVertex);
+        }
+
         if (_VertexSize < vertexSize)
         {
 			StandardVertex::ToVertexType(_Vertex, _VertexSize, _OutVertex);
         }
 		else
         {
-			_OutVertex->Position = _Vertex.Position;
-			_OutVertex->Color = _Vertex.Color;
-			_OutVertex->UV = _Vertex.UV;
-            _OutVertex->Normal = _Vertex.Normal;
+            const Vertex* vertexCast = static_cast<const Vertex*>(&_Vertex);
+			_OutVertex->Position = vertexCast->Position;
+			_OutVertex->Color = vertexCast->Color;
+			_OutVertex->UV = vertexCast->UV;
+            _OutVertex->Normal = vertexCast->Normal;
         }
 
 		return *_OutVertex;

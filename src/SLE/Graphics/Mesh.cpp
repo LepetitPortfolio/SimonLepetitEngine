@@ -189,7 +189,6 @@ void Mesh::UpdateDescriptorSets()
 
 void Mesh::CreateConvertedVertexBuffer()
 {
-
 	switch (m_Shader->GetVertexSize())
 	{
 		case sizeof(EmptyVertex) :
@@ -198,7 +197,7 @@ void Mesh::CreateConvertedVertexBuffer()
 			emptyVertices.reserve(m_Model->GetVertices().size());
 			for (const StandardVertex& v : m_Model->GetVertices())
 			{
-				emptyVertices.push_back(EmptyVertex::FromStandard(v));
+				emptyVertices.push_back(EmptyVertex::ToVertexType(v));
 			}
 			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 			bufferManager->CreateVertexBuffer(emptyVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
@@ -210,7 +209,7 @@ void Mesh::CreateConvertedVertexBuffer()
 			basicVertices.reserve(m_Model->GetVertices().size());
 			for (const StandardVertex& v : m_Model->GetVertices())
 			{
-				basicVertices.push_back(BasicVertex::FromStandard(v));
+				basicVertices.push_back(BasicVertex::ToVertexType(v));
 			}
 			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 			bufferManager->CreateVertexBuffer(basicVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
@@ -222,7 +221,7 @@ void Mesh::CreateConvertedVertexBuffer()
 			coloredVertices.reserve(m_Model->GetVertices().size());
 			for (const StandardVertex& v : m_Model->GetVertices())
 			{
-				coloredVertices.push_back(ColoredVertex::FromStandard(v));
+				coloredVertices.push_back(ColoredVertex::ToVertexType(v));
 			}
 			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 			bufferManager->CreateVertexBuffer(coloredVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
@@ -246,7 +245,7 @@ void Mesh::CreateConvertedVertexBuffer()
 			vertexVertices.reserve(m_Model->GetVertices().size());
 			for (const StandardVertex& v : m_Model->GetVertices())
 			{
-				vertexVertices.push_back(Vertex::FromStandard(v));
+				vertexVertices.push_back(Vertex::ToVertexType(v));
 			}
 			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 			bufferManager->CreateVertexBuffer(vertexVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
