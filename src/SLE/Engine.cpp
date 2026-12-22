@@ -65,7 +65,7 @@ void Engine::Init()
 
 }
 
-void  Engine::ChangeMainCamera(CameraBase* _Camera)
+void Engine::ChangeMainCamera(CameraBase* _Camera)
 {
 	if (_Camera)
 	{
