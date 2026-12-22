@@ -175,8 +175,6 @@ void VulkanCommandManager::RecordCommandBuffer(VkCommandBuffer _CommandBuffer, u
 
     vkCmdBindPipeline(_CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _Pipeline);
 
-	vkCmdBindDescriptorSets(_CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _PipelineLayout, 0, 1, &_DescriptorSets[_CurrentFrame], 0, nullptr);
-
 	VkBuffer vertexBuffers[] = { _VertexBuffer };
 	VkDeviceSize offsets[] = { 0 };
 	vkCmdBindVertexBuffers(_CommandBuffer, 0, 1, vertexBuffers, offsets);
