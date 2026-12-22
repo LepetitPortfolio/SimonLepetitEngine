@@ -198,5 +198,11 @@ void VulkanCommandManager::RecordCommandBuffer(VkCommandBuffer _CommandBuffer, u
 
     vkCmdBindDescriptorSets(_CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _PipelineLayout, 0, 1, &_DescriptorSets[_CurrentFrame], 0, nullptr);
 
+    if (_IndexCount == 0)
+    {
+        std::cout << "warning: IndexCount is 0, nothing to draw" << std::endl;
+        return;
+    }
+
     vkCmdDrawIndexed(_CommandBuffer, static_cast<uint32_t>(_IndexCount), 1, 0, 0, 0);
 }

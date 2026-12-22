@@ -33,6 +33,8 @@ void Scene::Update(float _DeltaTime)
 
 void Scene::UpdateDraw(VulkanFrameInfo& _FrameInfo)
 {
+	std::cout << "UpdateDraw: " << m_GameObjectList.size() << " objects" << std::endl;
+
 	for (GameObjectBase* gameObject : m_GameObjectList)
 	{
 		if (gameObject->IsEnabled())
