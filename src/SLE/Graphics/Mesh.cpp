@@ -43,7 +43,7 @@ void Mesh::Draw(Transform* _Transform, VulkanFrameInfo& _FrameInfo)
 	CommandBufferRecordInfo commandBufferRecordInfo{};
 	commandBufferRecordInfo.CommandBuffer = cmd;
 	commandBufferRecordInfo.ImageIndex = _FrameInfo.CurrentFrameIndexInFlight;
-	commandBufferRecordInfo.RenderPass = vulkanPlatform->GetVulkanRenderer()->GetRenderPass();
+	commandBufferRecordInfo.RenderPass = m_Shader->GetRenderPass();
 	commandBufferRecordInfo.Framebuffer = vulkanPlatform->GetFrameBuffer(_FrameInfo.CurrentFrameIndexInFlight);
 	commandBufferRecordInfo.Extent = extent;
 	commandBufferRecordInfo.Pipeline = m_Shader->GetPipeline();

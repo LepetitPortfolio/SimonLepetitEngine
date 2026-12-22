@@ -29,6 +29,8 @@ public:
 	VkDescriptorSetLayout GetDescriptorSetLayout() { return m_VulkanPipeline->GetDescriptorSetLayout(); }
 	std::vector<VkDescriptorSetLayoutBinding>& GetLayoutBinding() { return m_VulkanPipeline->GetLayoutBinding(); }
 
+	VkRenderPass GetRenderPass() { return m_ShaderSettings.RenderPass; }
+
 	uint64_t GetVertexSize() const { return m_ShaderSettings.VertexSize; }
 
 	void Cleanup();

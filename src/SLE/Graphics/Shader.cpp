@@ -8,6 +8,11 @@
 
 Shader::Shader(ShaderSettings _ShaderSettings)
 {
+	if(_ShaderSettings.RenderPass == VK_NULL_HANDLE)
+	{
+		_ShaderSettings.RenderPass = GlobalFunctionLibrary::GetVulkanPlatform()->GetVulkanRenderer()->GetRenderPass();
+	}
+
 	m_ShaderSettings = _ShaderSettings;
 	m_ShaderName = m_ShaderSettings.ShaderName;
 
@@ -45,7 +50,7 @@ void Shader::Cleanup()
 
 void Shader::RecreatePipeline()
 {
-	m_VulkanPipeline->Recreate();
+	m_VulkanPipeline->Recreate(m_ShaderSettings);
 }
 
 void Shader::GenertateUniformBufferDescriptorSetLayout(const VkDescriptorSetLayoutBinding _LayoutBinding, VkDescriptorSet _DescriptorSet, VkDescriptorBufferInfo& _DescriptorBufferInfo, std::vector<VkWriteDescriptorSet>& _WriteDescriptorSets)

@@ -18,6 +18,8 @@ Shader* ShaderLoader::LoadVertexFragmentShader(std::string _ShaderName, const ch
 	shaderSettings.ShaderName = _ShaderName;
 	shaderSettings.Bindings = bindings;
 
+	shaderSettings.RenderPass = GlobalFunctionLibrary::GetVulkanPlatform()->GetVulkanRenderer()->GetRenderPass();
+
 	shaderSettings.PipelineShaderInfo.push_back(CreateShaderProgram(ShaderType::VERTEX_SHADER, vertexShaderSettings.ShaderCode, vertexShaderSettings.ShaderModule));
 	shaderSettings.PipelineShaderInfo.push_back(CreateShaderProgram(ShaderType::FRAGMENT_SHADER, fragmentShaderSettings.ShaderCode, fragmentShaderSettings.ShaderModule));
 

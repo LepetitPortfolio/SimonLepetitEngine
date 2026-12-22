@@ -39,7 +39,7 @@ struct ShaderSettings
 	std::map<VkShaderStageFlagBits, ShaderCodeSettings> ShaderCodeInfos;
 	std::vector<VkDescriptorSetLayoutBinding> Bindings;
 
-	VkRenderPass RenderPass;
+	VkRenderPass RenderPass = VK_NULL_HANDLE;
 
 	std::vector<VkPipelineShaderStageCreateInfo> PipelineShaderInfo;
 	std::vector<VkVertexInputBindingDescription> VertexInputBindingDescriptions;
@@ -64,9 +64,9 @@ public:
 	std::vector<VkDescriptorSetLayoutBinding>& GetLayoutBinding() { return m_LayoutBinding; }
 	VkDescriptorSetLayout GetDescriptorSetLayout() { return m_DescriptorSetLayout; }
 
-	void Initialize(ShaderSettings _ShaderSettings);
+	void Initialize(const ShaderSettings& _ShaderSettings);
 	void Cleanup();
-	void Recreate();
+	void Recreate(const ShaderSettings& _ShaderSettings);
 
 	void Bind(VkCommandBuffer _CommandBuffer);
 
@@ -100,9 +100,9 @@ private:
 
 	std::vector<VkDescriptorSetLayoutBinding> m_LayoutBinding;
 
-	void CreateDescriptorSetLayout(std::vector<VkDescriptorSetLayoutBinding>& _Bindings);
+	void CreateDescriptorSetLayout(const std::vector<VkDescriptorSetLayoutBinding>& _Bindings);
 	void CreatePipeline(const std::vector<VkPipelineShaderStageCreateInfo>& _ShaderStagesCreateInfo, const PipelineConfigInfo& _ConfigInfo);
-	PipelineConfigInfo CreatePipelineConfigInfo();
+	PipelineConfigInfo CreatePipelineConfigInfo(const ShaderSettings& _ShaderSettings);
 
 };
 

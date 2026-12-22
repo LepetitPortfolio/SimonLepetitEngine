@@ -17,7 +17,7 @@ VulkanPipeline::~VulkanPipeline()
 	Cleanup();
 }
 
-void VulkanPipeline::Initialize(ShaderSettings _ShaderSettings)
+void VulkanPipeline::Initialize(const ShaderSettings& _ShaderSettings)
 {
 	CreateDescriptorSetLayout(_ShaderSettings.Bindings);
 
@@ -25,7 +25,7 @@ void VulkanPipeline::Initialize(ShaderSettings _ShaderSettings)
 	m_VertexInputAttributeDescriptions = std::vector<VkVertexInputAttributeDescription>(_ShaderSettings.VertexInputAttributeDescriptions);
 	m_PipelineShaderInfo = std::vector<VkPipelineShaderStageCreateInfo>(_ShaderSettings.PipelineShaderInfo);
 
-	PipelineConfigInfo pipelineConfigInfo = CreatePipelineConfigInfo();
+	PipelineConfigInfo pipelineConfigInfo = CreatePipelineConfigInfo(_ShaderSettings);
 	CreatePipeline(m_PipelineShaderInfo, pipelineConfigInfo);
 }
 
@@ -60,14 +60,14 @@ void VulkanPipeline::Cleanup()
 
 }
 
-void VulkanPipeline::Recreate()
+void VulkanPipeline::Recreate(const ShaderSettings& _ShaderSettings)
 {
 	VulkanDevice* vulkanDevice = GlobalFunctionLibrary::GetVulkanDevice();
 
 	vkDestroyPipeline(vulkanDevice->GetLogicalDevice(), m_Pipeline, nullptr);
 	vkDestroyPipelineLayout(vulkanDevice->GetLogicalDevice(), m_PipelineLayout, nullptr);
 
-	PipelineConfigInfo pipelineConfigInfo = CreatePipelineConfigInfo();
+	PipelineConfigInfo pipelineConfigInfo = CreatePipelineConfigInfo(_ShaderSettings);
 	CreatePipeline(m_PipelineShaderInfo, pipelineConfigInfo);
 }
 
@@ -128,7 +128,7 @@ void VulkanPipeline::CreatePipeline(const std::vector<VkPipelineShaderStageCreat
 	}
 }
 
-void VulkanPipeline::CreateDescriptorSetLayout(std::vector<VkDescriptorSetLayoutBinding>& _Bindings)
+void VulkanPipeline::CreateDescriptorSetLayout(const std::vector<VkDescriptorSetLayoutBinding>& _Bindings)
 {
 	m_LayoutBinding = std::vector<VkDescriptorSetLayoutBinding>(_Bindings);
 
@@ -143,7 +143,7 @@ void VulkanPipeline::CreateDescriptorSetLayout(std::vector<VkDescriptorSetLayout
 	}
 }
 
-PipelineConfigInfo VulkanPipeline::CreatePipelineConfigInfo()
+PipelineConfigInfo VulkanPipeline::CreatePipelineConfigInfo(const ShaderSettings& _ShaderSettings)
 {
 	VulkanPlatform* vulkanPlatform = GlobalFunctionLibrary::GetVulkanPlatform();
 	VulkanDevice* vulkanDevice = GlobalFunctionLibrary::GetVulkanDevice();
@@ -254,7 +254,7 @@ PipelineConfigInfo VulkanPipeline::CreatePipelineConfigInfo()
 	configInfo.DynamicStateEnables = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
 	configInfo.DynamicStateInfo = dynamicState;
 	configInfo.PipelineLayout = m_PipelineLayout;
-	configInfo.RenderPass = vulkanPlatform->GetVulkanRenderer()->GetRenderPass();
+	configInfo.RenderPass = _ShaderSettings.RenderPass;
 	configInfo.Subpass = 0;
 
 	configInfo.BindingDescriptions = m_VertexInputBindingDescriptions;
