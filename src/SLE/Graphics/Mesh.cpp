@@ -310,5 +310,7 @@ void Mesh::UpdateUniforms(Transform* _Transform, CameraBase* _Camera, uint32_t _
 	ubo.Projection = _Camera->GetProjection();
 	ubo.Projection[1][1] *= -1;
 
+	std::cout << "Proj[1][1]=" << ubo.Projection[1][1] << " View[3][2]=" << ubo.View[3][2] << std::endl;
+
 	memcpy(m_UniformBuffersMapped[_ImageIndex], &ubo, sizeof(ubo));
 }

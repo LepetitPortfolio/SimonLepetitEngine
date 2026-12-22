@@ -52,7 +52,6 @@ void Engine::Init()
 	m_VulkanPlatform->InitVulkan(m_WindowPlatform.get());
 
 	m_DefaultCamera = std::make_unique<CameraBase>();
-	m_DefaultCamera->SetViewTarget(glm::vec3{ 0.f, 0.f, -10.f }, glm::vec3{ 0.f, 0.f, 0.f });
 	ChangeMainCamera(m_DefaultCamera.get());
 
 
@@ -77,8 +76,8 @@ void  Engine::ChangeMainCamera(CameraBase* _Camera)
 
 		m_MainCamera = _Camera;
 
-		float aspect = m_VulkanPlatform->GetVulkanRenderer()->GetAspectRatio();
-		m_MainCamera->SetPerspectiveProjection(glm::radians(50.f), aspect, 0.1f, 100.f);
+		float aspect = static_cast<float>(m_WindowPlatform->GetExtent().width) / static_cast<float>(m_WindowPlatform->GetExtent().height);
+		m_MainCamera->SetPerspectiveProjection(glm::radians(45.0f), aspect, 0.1f, 100.0f);
 
 		m_MainCamera->SetUsed(true);
 

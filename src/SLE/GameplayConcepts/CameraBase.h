@@ -8,6 +8,9 @@
 class CameraBase
 {
 public:
+
+    CameraBase();
+
     void SetOrthographicProjection(float _Left, float _Right, float _Top, float _Bottom, float _Near, float _Far);
     void SetPerspectiveProjection(float _Fovy, float _Aspect, float _Near, float _Far);
 
