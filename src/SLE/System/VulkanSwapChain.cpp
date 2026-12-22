@@ -93,7 +93,8 @@ void VulkanSwapchain::CreateSwapchain(GLFWwindow* _Window)
         std::cout << "Failed to create swapchain - " << result << std::endl;
         throw std::runtime_error("failed to create swap chain!");
     }
-    else {
+    else 
+    {
         std::cout << "Swapchain created successfully" << std::endl;
     }
 

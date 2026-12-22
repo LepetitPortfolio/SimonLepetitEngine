@@ -2,6 +2,22 @@
 #include <vulkan/vulkan.h>
 #include <vector>
 
+struct CommandBufferRecordInfo
+{
+    VkCommandBuffer CommandBuffer = VK_NULL_HANDLE;
+    uint32_t ImageIndex = 0;
+    VkRenderPass RenderPass = VK_NULL_HANDLE;
+    VkFramebuffer Framebuffer = VK_NULL_HANDLE;
+    VkExtent2D Extent = VkExtent2D{ 0, 0 };
+    VkPipeline Pipeline = VK_NULL_HANDLE;
+    VkPipelineLayout PipelineLayout = VK_NULL_HANDLE;
+    VkBuffer VertexBuffer = VK_NULL_HANDLE;
+    VkBuffer IndexBuffer = VK_NULL_HANDLE;
+    std::vector<VkDescriptorSet>* DescriptorSets = nullptr;
+    uint32_t CurrentFrame = 0;
+    uint32_t IndexCount = 0;
+};
+
 class VulkanDevice;
 
 class VulkanCommandManager 
@@ -25,6 +41,7 @@ public:
     void BeginRenderPass(VkCommandBuffer _CommandBuffer, VkRenderPass _RenderPass, VkFramebuffer _Framebuffer, VkExtent2D _Extent);
     void EndRenderPass(VkCommandBuffer _CommandBuffer);
     void EndCommandBuffer(VkCommandBuffer _CommandBuffer);
+    void RecordCommandBuffer(CommandBufferRecordInfo _CommandBufferRecordInfo);
     void RecordCommandBuffer(VkCommandBuffer _CommandBuffer, uint32_t _ImageIndex, VkRenderPass _RenderPass, VkFramebuffer _Framebuffer, VkExtent2D _Extent, 
                              VkPipeline _Pipeline, VkPipelineLayout _PipelineLayout, VkBuffer _VertexBuffer, VkBuffer _IndexBuffer, 
                              const std::vector<VkDescriptorSet>& _DescriptorSets, uint32_t _CurrentFrame, uint32_t _IndexCount);

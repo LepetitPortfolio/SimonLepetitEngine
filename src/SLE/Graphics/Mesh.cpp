@@ -50,22 +50,22 @@ void Mesh::Draw(Transform* _Transform, VulkanFrameInfo& _FrameInfo)
 	VulkanPlatform* vulkanPlatform = GlobalFunctionLibrary::GetVulkanPlatform();
 	VkExtent2D extent = vulkanPlatform->GetVulkanSwapchain()->GetExtent();
 
-	VkViewport viewport{};
-	viewport.x = 0.0f;
-	viewport.y = 0.0f;
-	viewport.width = static_cast<float>(extent.width);
-	viewport.height = static_cast<float>(extent.height);
-	viewport.minDepth = 0.0f;
-	viewport.maxDepth = 1.0f;
-	vkCmdSetViewport(cmd, 0, 1, &viewport);
+	CommandBufferRecordInfo commandBufferRecordInfo{};
+	commandBufferRecordInfo.CommandBuffer = cmd;
+	commandBufferRecordInfo.ImageIndex = _FrameInfo.CurrentFrameIndexInFlight;
+	commandBufferRecordInfo.RenderPass = vulkanPlatform->GetVulkanRenderer()->GetRenderPass();
+	commandBufferRecordInfo.Framebuffer = vulkanPlatform->GetFrameBuffer(_FrameInfo.CurrentFrameIndexInFlight);
+	commandBufferRecordInfo.Extent = extent;
+	commandBufferRecordInfo.Pipeline = m_Shader->GetPipeline();
+	commandBufferRecordInfo.PipelineLayout = m_Shader->GetPipelineLayout();
+	commandBufferRecordInfo.VertexBuffer = m_ConvertedVertexBuffer;
+	commandBufferRecordInfo.IndexBuffer = m_Model->GetIndexBuffer();
+	commandBufferRecordInfo.DescriptorSets = &m_DescriptorSets;
+	commandBufferRecordInfo.CurrentFrame = _FrameInfo.CurrentFrameIndexInFlight;
+	commandBufferRecordInfo.IndexCount = static_cast<uint32_t>(m_Model->GetIndices().size());
 
-	VkRect2D scissor{};
-	scissor.offset = { 0, 0 };
-	scissor.extent = extent;
-	vkCmdSetScissor(cmd, 0, 1, &scissor);
+	GlobalFunctionLibrary::GetVulkanPlatform()->GetCommandManager()->RecordCommandBuffer(commandBufferRecordInfo);
 
-	vkCmdDrawIndexed(cmd, static_cast<uint32_t>(m_Model->GetIndices().size()), 1, 0, 0, 0);
-	//vkCmdDraw(cmd, 3, 1, 0, 0);
 }
 
 void Mesh::Cleanup()
@@ -310,7 +310,8 @@ void Mesh::UpdateUniforms(Transform* _Transform, CameraBase* _Camera, uint32_t _
 	ubo.Projection = _Camera->GetProjection();
 	ubo.Projection[1][1] *= -1;
 
-	std::cout << "Proj[1][1]=" << ubo.Projection[1][1] << " View[3][2]=" << ubo.View[3][2] << std::endl;
+	//std::cout << "Proj[1][1]=" << ubo.Projection[1][1] << " View[3][2]=" << ubo.View[3][2] << std::endl;
+	//std::cout << "indices=" << m_Model->GetIndices().size()	<< " vertices=" << m_Model->GetVertices().size() << std::endl;
 
 	memcpy(m_UniformBuffersMapped[_ImageIndex], &ubo, sizeof(ubo));
 }

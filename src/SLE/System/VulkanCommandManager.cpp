@@ -157,6 +157,13 @@ void VulkanCommandManager::EndCommandBuffer(VkCommandBuffer _CommandBuffer)
     }
 }
 
+void VulkanCommandManager::RecordCommandBuffer(CommandBufferRecordInfo _CommandBufferRecordInfo)
+{
+	RecordCommandBuffer(_CommandBufferRecordInfo.CommandBuffer, _CommandBufferRecordInfo.ImageIndex, _CommandBufferRecordInfo.RenderPass, _CommandBufferRecordInfo.Framebuffer, _CommandBufferRecordInfo.Extent,
+		_CommandBufferRecordInfo.Pipeline, _CommandBufferRecordInfo.PipelineLayout, _CommandBufferRecordInfo.VertexBuffer, _CommandBufferRecordInfo.IndexBuffer,
+		*_CommandBufferRecordInfo.DescriptorSets, _CommandBufferRecordInfo.CurrentFrame, _CommandBufferRecordInfo.IndexCount);
+}
+
 void VulkanCommandManager::RecordCommandBuffer(VkCommandBuffer _CommandBuffer, uint32_t _ImageIndex, VkRenderPass _RenderPass,VkFramebuffer _Framebuffer, 
                                                VkExtent2D _Extent, VkPipeline _Pipeline, VkPipelineLayout _PipelineLayout, VkBuffer _VertexBuffer, 
                                                VkBuffer _IndexBuffer, const std::vector<VkDescriptorSet>& _DescriptorSets, uint32_t _CurrentFrame, uint32_t _IndexCount)
