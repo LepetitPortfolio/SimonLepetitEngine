@@ -175,12 +175,13 @@ void VulkanCommandManager::RecordCommandBuffer(VkCommandBuffer _CommandBuffer, u
 
     vkCmdBindPipeline(_CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _Pipeline);
 
-    VkBuffer vertexBuffers[] = { _VertexBuffer };
-    VkDeviceSize offsets[] = { 0 };
-    // Diagnostic mode: the vertex shader generates a triangle from gl_VertexIndex,
-    // so the mesh vertex/index buffers are intentionally not used for the draw.
-    vkCmdBindVertexBuffers(_CommandBuffer, 0, 1, vertexBuffers, offsets);
-    vkCmdBindIndexBuffer(_CommandBuffer, _IndexBuffer, 0, VK_INDEX_TYPE_UINT32);
+	vkCmdBindDescriptorSets(_CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _PipelineLayout, 0, 1, &_DescriptorSets[_CurrentFrame], 0, nullptr);
+
+	VkBuffer vertexBuffers[] = { _VertexBuffer };
+	VkDeviceSize offsets[] = { 0 };
+	vkCmdBindVertexBuffers(_CommandBuffer, 0, 1, vertexBuffers, offsets);
+
+	vkCmdBindIndexBuffer(_CommandBuffer, _IndexBuffer, 0, VK_INDEX_TYPE_UINT32);
 
     VkViewport viewport{};
     viewport.x = 0.0f;
@@ -199,4 +200,3 @@ void VulkanCommandManager::RecordCommandBuffer(VkCommandBuffer _CommandBuffer, u
 
     vkCmdDrawIndexed(_CommandBuffer, static_cast<uint32_t>(_IndexCount), 1, 0, 0, 0);
 }
-

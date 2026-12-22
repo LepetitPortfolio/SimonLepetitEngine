@@ -37,16 +37,6 @@ void Mesh::Draw(Transform* _Transform, VulkanFrameInfo& _FrameInfo)
 
 	VkCommandBuffer cmd = _FrameInfo.CommandBuffer;
 
-	vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Shader->GetPipeline());
-
-	vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,m_Shader->GetPipelineLayout(), 0, 1, &m_DescriptorSets[_FrameInfo.CurrentFrameIndexInFlight], 0, nullptr);
-
-	VkBuffer vertexBuffers[] = { m_ConvertedVertexBuffer };
-	VkDeviceSize offsets[] = { 0 };
-	vkCmdBindVertexBuffers(cmd, 0, 1, vertexBuffers, offsets);
-
-	vkCmdBindIndexBuffer(cmd, m_Model->GetIndexBuffer(), 0, VK_INDEX_TYPE_UINT32);
-
 	VulkanPlatform* vulkanPlatform = GlobalFunctionLibrary::GetVulkanPlatform();
 	VkExtent2D extent = vulkanPlatform->GetVulkanSwapchain()->GetExtent();
 
