@@ -7,7 +7,7 @@
 #ifdef NDEBUG
 const bool ENABLE_VALIDATION_LAYERS = false;
 #else
-const bool ENABLE_VALIDATION_LAYERS = false;
+const bool ENABLE_VALIDATION_LAYERS = true;
 #endif
 
 VulkanInstance::VulkanInstance() : m_EnableValidationLayers(ENABLE_VALIDATION_LAYERS) 
