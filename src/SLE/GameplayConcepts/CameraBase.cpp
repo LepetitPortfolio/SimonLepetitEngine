@@ -12,7 +12,7 @@ CameraBase::CameraBase()
 
 	// Valeurs par défaut correctes pour éviter un écran noir
 	SetPerspectiveProjection(glm::radians(45.0f), 16.0f / 9.0f, 0.1f, 100.0f);
-	SetViewYXZ(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f));
+	SetViewYXZ(glm::vec3(0.0f, 0.0f, -3.0f), glm::vec3(0.0f));
 }
 
 void CameraBase::SetOrthographicProjection(float _Left, float _Right, float _Top, float _Bottom, float _Near, float _Far)

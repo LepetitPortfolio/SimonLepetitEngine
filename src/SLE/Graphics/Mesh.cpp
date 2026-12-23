@@ -291,14 +291,14 @@ void Mesh::UpdateUniforms(Transform* _Transform, CameraBase* _Camera, uint32_t _
 	rotation = glm::rotate(rotation, glm::radians(_Transform->GetRotation().y), glm::vec3(0.0f, 1.0f, 0.0f));
 	rotation = glm::rotate(rotation, glm::radians(_Transform->GetRotation().z), glm::vec3(0.0f, 0.0f, 1.0f));
 	glm::mat4 scaling = glm::scale(glm::mat4(1.0f), _Transform->GetScale());
+	
 	ubo.Model = translation * rotation * scaling;
-
 	//ubo.View = glm::lookAt(glm::vec3(2.0f, 2.0f, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 	//ubo.Proj = glm::perspective(glm::radians(45.0f), vulkanSwapchain_->getExtent().width / (float)vulkanSwapchain_->getExtent().height, 0.1f, 10.0f);
-	ubo.View = _Camera->GetView();
-	ubo.InverseView = _Camera->GetInverseView();
 	ubo.Projection = _Camera->GetProjection();
 	ubo.Projection[1][1] *= -1;
+	ubo.View = _Camera->GetView();
+	ubo.InverseView = _Camera->GetInverseView();
 
 	//std::cout << "Proj[1][1]=" << ubo.Projection[1][1] << " View[3][2]=" << ubo.View[3][2] << std::endl;
 	//std::cout << "indices=" << m_Model->GetIndices().size()	<< " vertices=" << m_Model->GetVertices().size() << std::endl;
