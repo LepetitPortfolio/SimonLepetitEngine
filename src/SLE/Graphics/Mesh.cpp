@@ -40,6 +40,8 @@ void Mesh::Draw(Transform* _Transform, VulkanFrameInfo& _FrameInfo)
 	VulkanPlatform* vulkanPlatform = GlobalFunctionLibrary::GetVulkanPlatform();
 	VkExtent2D extent = vulkanPlatform->GetVulkanSwapchain()->GetExtent();
 
+	std::cout << "vb=" << (void*)m_ConvertedVertexBuffer << " ib=" << (void*)m_Model->GetIndexBuffer() << " desc=" << (void*)m_DescriptorSets[_FrameInfo.CurrentFrameIndexInFlight] << std::endl;
+
 	CommandBufferRecordInfo commandBufferRecordInfo{};
 	commandBufferRecordInfo.CommandBuffer = cmd;
 	commandBufferRecordInfo.ImageIndex = _FrameInfo.CurrentFrameIndexInFlight;

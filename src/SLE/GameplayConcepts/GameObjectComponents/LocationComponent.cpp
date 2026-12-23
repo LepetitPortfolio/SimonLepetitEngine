@@ -18,7 +18,9 @@ void LocationComponent::Init(GameObjectBase* _GameObjectParent)
 	if (_GameObjectParent)
 	{
 		m_GameObjectParent = _GameObjectParent;
-		m_WorldTransform = m_LocalTransform + m_GameObjectParent->GetTransform();
+		m_WorldTransform.SetPosition(m_LocalTransform.GetPosition() + m_GameObjectParent->GetTransform()->GetPosition());
+		m_WorldTransform.SetRotation(m_LocalTransform.GetRotation() + m_GameObjectParent->GetTransform()->GetRotation());
+		m_WorldTransform.SetScale(m_LocalTransform.GetScale() * m_GameObjectParent->GetTransform()->GetScale());
 	}
 }
 

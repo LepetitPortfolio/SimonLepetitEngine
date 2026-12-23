@@ -202,6 +202,6 @@ void VulkanCommandManager::RecordCommandBuffer(VkCommandBuffer _CommandBuffer, u
         return;
     }
 
-    //vkCmdDrawIndexed(_CommandBuffer, static_cast<uint32_t>(_IndexCount), 1, 0, 0, 0);
-    vkCmdDraw(_CommandBuffer, 3, 1, 0, 0);
+    vkCmdDrawIndexed(_CommandBuffer, static_cast<uint32_t>(_IndexCount), 1, 0, 0, 0);
+    //vkCmdDraw(_CommandBuffer, 3, 1, 0, 0);
 }

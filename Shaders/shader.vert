@@ -41,14 +41,14 @@ vec2 uvs[3] = vec2[]
 
 void main() 
 {
-    int index = gl_VertexIndex;
+    //int index = gl_VertexIndex;
 
-    gl_Position = ubo.proj * ubo.view * ubo.model * vec4(positions[index], 1.0);
+    //gl_Position = ubo.proj * ubo.view * ubo.model * vec4(positions[index], 1.0);
 
-    fragColor = colors[index];
-    fragTexCoord = uvs[index];
+    //fragColor = colors[index];
+    //fragTexCoord = uvs[index];
     
-    //gl_Position = ubo.proj * ubo.view * ubo.model * vec4(inPosition, 1.0);
-    //fragColor = inColor;
-    //fragTexCoord = inUV;
+    gl_Position = ubo.proj * ubo.view * ubo.model * vec4(inPosition, 1.0);
+    fragColor = inColor;
+    fragTexCoord = inUV;
 }
