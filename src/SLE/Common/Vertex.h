@@ -182,7 +182,7 @@ struct ColoredVertex : public BasicVertex
 // Standard _Vertex with position, Color, and texture coordinates (your current Vertex)
 struct StandardVertex : public ColoredVertex
 {
-    glm::vec2 UV{};
+    glm::vec3 Normal{};
 
     static std::vector<VkVertexInputBindingDescription> GetBindingDescription()
     {
@@ -210,8 +210,8 @@ struct StandardVertex : public ColoredVertex
 
         attributeDescriptions[2].binding = 0;
         attributeDescriptions[2].location = 2;
-        attributeDescriptions[2].format = VK_FORMAT_R32G32_SFLOAT;
-        attributeDescriptions[2].offset = offsetof(StandardVertex, UV);
+        attributeDescriptions[2].format = VK_FORMAT_R32G32B32_SFLOAT;
+        attributeDescriptions[2].offset = offsetof(StandardVertex, Normal);
 
         return attributeDescriptions;
     }
@@ -239,7 +239,7 @@ struct StandardVertex : public ColoredVertex
             const StandardVertex* vertexCast = static_cast<const StandardVertex*>(&_Vertex);
             _OutVertex->Position = vertexCast->Position;
             _OutVertex->Color = vertexCast->Color;
-            _OutVertex->UV = vertexCast->UV;
+            _OutVertex->Normal = vertexCast->Normal;
         }
 
         return *_OutVertex;
@@ -247,7 +247,7 @@ struct StandardVertex : public ColoredVertex
 
     bool operator==(const StandardVertex& _Other) const
     {
-        return Position == _Other.Position && Color == _Other.Color && UV == _Other.UV;
+        return (Position == _Other.Position) && (Color == _Other.Color) && (Normal == _Other.Normal);
     }
 };
 
@@ -255,8 +255,7 @@ struct Vertex : public StandardVertex
 {
 public:
 
-    glm::vec3 Normal{};
-
+    glm::vec2 UV{};
 
     static std::vector<VkVertexInputBindingDescription> GetBindingDescription()
     {
@@ -329,7 +328,7 @@ public:
 
     bool operator==(const Vertex& _Other) const
     {
-        return (Position == _Other.Position) && (Color == _Other.Color) && (Normal == _Other.Normal) && (UV == _Other.UV);
+        return (Position == _Other.Position) && (Color == _Other.Color)&& (UV == _Other.UV) && (Normal == _Other.Normal);
     }
 };
 
@@ -363,7 +362,7 @@ namespace std
     {
         size_t operator()(StandardVertex const& _Vertex) const 
         {
-            return ((hash<glm::vec3>()(_Vertex.Position) ^ (hash<glm::vec3>()(_Vertex.Color) << 1)) >> 1) ^ (hash<glm::vec2>()(_Vertex.UV) << 1);
+            return ((hash<glm::vec3>()(_Vertex.Position) ^ (hash<glm::vec3>()(_Vertex.Color) << 1)) >> 1) ^ (hash<glm::vec3>()(_Vertex.Normal) << 1);
         }
     };
 }

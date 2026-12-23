@@ -9,6 +9,82 @@
 
 #include <unordered_map>
 
+Shader* ShaderLoader::LoadVertexFragmentShader(std::string _ShaderName, const char* _VertexShaderFilename, const char* _FragmentShaderFilename, size_t _VertexSize)
+{
+	std::vector<VkDescriptorSetLayoutBinding> bindings;
+	ShaderCodeSettings vertexShaderSettings{};
+	ShaderCodeSettings fragmentShaderSettings{};
+
+	vertexShaderSettings.ShaderCode = FileReader::ReadBinaryFile(_VertexShaderFilename);
+	fragmentShaderSettings.ShaderCode = FileReader::ReadBinaryFile(_FragmentShaderFilename);
+
+	ReflectShaderBindings(ShaderType::VERTEX_SHADER, vertexShaderSettings.ShaderCode, &bindings);
+	ReflectShaderBindings(ShaderType::FRAGMENT_SHADER, fragmentShaderSettings.ShaderCode, &bindings);
+
+	ShaderSettings shaderSettings{};
+	shaderSettings.ShaderName = _ShaderName;
+	shaderSettings.Bindings = bindings;
+
+	shaderSettings.RenderPass = GlobalFunctionLibrary::GetVulkanPlatform()->GetVulkanRenderer()->GetRenderPass();
+
+	shaderSettings.PipelineShaderInfo.push_back(CreateShaderProgram(ShaderType::VERTEX_SHADER, vertexShaderSettings.ShaderCode, vertexShaderSettings.ShaderModule));
+	shaderSettings.PipelineShaderInfo.push_back(CreateShaderProgram(ShaderType::FRAGMENT_SHADER, fragmentShaderSettings.ShaderCode, fragmentShaderSettings.ShaderModule));
+
+	shaderSettings.ShaderCodeInfos[VK_SHADER_STAGE_VERTEX_BIT] = vertexShaderSettings;
+	shaderSettings.ShaderCodeInfos[VK_SHADER_STAGE_FRAGMENT_BIT] = fragmentShaderSettings;
+
+	shaderSettings.ShaderStageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
+
+	switch (_VertexSize)
+	{
+		case sizeof(EmptyVertex) :
+		{
+			shaderSettings.VertexInputBindingDescriptions = EmptyVertex::GetBindingDescription();
+			shaderSettings.VertexInputAttributeDescriptions = EmptyVertex::GetAttributeDescriptions();
+			break;
+		}
+		case sizeof(BasicVertex) :
+		{
+			shaderSettings.VertexInputBindingDescriptions = BasicVertex::GetBindingDescription();
+			shaderSettings.VertexInputAttributeDescriptions = BasicVertex::GetAttributeDescriptions();
+			break;
+		}
+		case sizeof(ColoredVertex) :
+		{
+			shaderSettings.VertexInputBindingDescriptions = ColoredVertex::GetBindingDescription();
+			shaderSettings.VertexInputAttributeDescriptions = ColoredVertex::GetAttributeDescriptions();
+			break;
+		}
+		case sizeof(StandardVertex) :
+		{
+			shaderSettings.VertexInputBindingDescriptions = StandardVertex::GetBindingDescription();
+			shaderSettings.VertexInputAttributeDescriptions = StandardVertex::GetAttributeDescriptions();
+			break;
+		}
+		case sizeof(Vertex) :
+		{
+			shaderSettings.VertexInputBindingDescriptions = Vertex::GetBindingDescription();
+			shaderSettings.VertexInputAttributeDescriptions = Vertex::GetAttributeDescriptions();
+			break;
+		}
+		default:
+			Err() << "Mesh: Type de vertex non supporté par le pipeline !" << std::endl;
+			shaderSettings.VertexInputBindingDescriptions = EmptyVertex::GetBindingDescription();
+			shaderSettings.VertexInputAttributeDescriptions = EmptyVertex::GetAttributeDescriptions();
+			break;
+	}
+
+	shaderSettings.VertexSize = _VertexSize;
+
+	Shader* shader = new Shader(shaderSettings);
+
+	//	vkDestroyShaderModule(GlobalFunctionLibrary::GetVulkanDevice(), vertShaderModule, nullptr);
+	//	vkDestroyShaderModule(GlobalFunctionLibrary::GetVulkanDevice(), fragShaderModule, nullptr);
+
+	return shader;
+}
+
+
 void ShaderLoader::ReflectShaderBindings(ShaderType _ShaderType, const std::vector<char>& _ShaderCode, std::vector<VkDescriptorSetLayoutBinding>* _Bindings)
 {
 	SpvReflectShaderModule module;

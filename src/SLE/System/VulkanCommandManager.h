@@ -13,6 +13,8 @@ struct CommandBufferRecordInfo
     VkPipelineLayout PipelineLayout = VK_NULL_HANDLE;
     VkBuffer VertexBuffer = VK_NULL_HANDLE;
     VkBuffer IndexBuffer = VK_NULL_HANDLE;
+    VkViewport* Viewport = nullptr;
+    VkRect2D* Scissor = nullptr;
     std::vector<VkDescriptorSet>* DescriptorSets = nullptr;
     uint32_t CurrentFrame = 0;
     uint32_t IndexCount = 0;
@@ -42,9 +44,6 @@ public:
     void EndRenderPass(VkCommandBuffer _CommandBuffer);
     void EndCommandBuffer(VkCommandBuffer _CommandBuffer);
     void RecordCommandBuffer(CommandBufferRecordInfo _CommandBufferRecordInfo);
-    void RecordCommandBuffer(VkCommandBuffer _CommandBuffer, uint32_t _ImageIndex, VkRenderPass _RenderPass, VkFramebuffer _Framebuffer, VkExtent2D _Extent, 
-                             VkPipeline _Pipeline, VkPipelineLayout _PipelineLayout, VkBuffer _VertexBuffer, VkBuffer _IndexBuffer, 
-                             const std::vector<VkDescriptorSet>& _DescriptorSets, uint32_t _CurrentFrame, uint32_t _IndexCount);
 
 private:
     const VulkanDevice* m_VulkanDevice = nullptr;

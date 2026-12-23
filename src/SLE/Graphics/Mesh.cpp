@@ -40,7 +40,7 @@ void Mesh::Draw(Transform* _Transform, VulkanFrameInfo& _FrameInfo)
 	VulkanPlatform* vulkanPlatform = GlobalFunctionLibrary::GetVulkanPlatform();
 	VkExtent2D extent = vulkanPlatform->GetVulkanSwapchain()->GetExtent();
 
-	std::cout << "vb=" << (void*)m_ConvertedVertexBuffer << " ib=" << (void*)m_Model->GetIndexBuffer() << " desc=" << (void*)m_DescriptorSets[_FrameInfo.CurrentFrameIndexInFlight] << std::endl;
+	//std::cout << "vb=" << (void*)m_ConvertedVertexBuffer << " ib=" << (void*)m_Model->GetIndexBuffer() << " desc=" << (void*)m_DescriptorSets[_FrameInfo.CurrentFrameIndexInFlight] << std::endl;
 
 	CommandBufferRecordInfo commandBufferRecordInfo{};
 	commandBufferRecordInfo.CommandBuffer = cmd;
@@ -52,6 +52,8 @@ void Mesh::Draw(Transform* _Transform, VulkanFrameInfo& _FrameInfo)
 	commandBufferRecordInfo.PipelineLayout = m_Shader->GetPipelineLayout();
 	commandBufferRecordInfo.VertexBuffer = m_ConvertedVertexBuffer;
 	commandBufferRecordInfo.IndexBuffer = m_Model->GetIndexBuffer();
+	commandBufferRecordInfo.Viewport = m_Shader->GetVulkanPipeline()->GetViewport();
+	commandBufferRecordInfo.Scissor = m_Shader->GetVulkanPipeline()->GetScissor();
 	commandBufferRecordInfo.DescriptorSets = &m_DescriptorSets;
 	commandBufferRecordInfo.CurrentFrame = _FrameInfo.CurrentFrameIndexInFlight;
 	commandBufferRecordInfo.IndexCount = static_cast<uint32_t>(m_Model->GetIndices().size());

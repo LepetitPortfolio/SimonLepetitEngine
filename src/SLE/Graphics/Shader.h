@@ -25,6 +25,7 @@ public:
 
 	std::string GetShaderName() const;
 	VkPipeline GetPipeline() { return m_VulkanPipeline->GetPipeline(); }
+	VulkanPipeline* GetVulkanPipeline() { return m_VulkanPipeline.get(); }
 	VkPipelineLayout GetPipelineLayout() { return m_VulkanPipeline->GetPipelineLayout(); }
 	VkDescriptorSetLayout GetDescriptorSetLayout() { return m_VulkanPipeline->GetDescriptorSetLayout(); }
 	std::vector<VkDescriptorSetLayoutBinding>& GetLayoutBinding() { return m_VulkanPipeline->GetLayoutBinding(); }

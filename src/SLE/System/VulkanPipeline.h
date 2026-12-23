@@ -64,6 +64,9 @@ public:
 	std::vector<VkDescriptorSetLayoutBinding>& GetLayoutBinding() { return m_LayoutBinding; }
 	VkDescriptorSetLayout GetDescriptorSetLayout() { return m_DescriptorSetLayout; }
 
+	VkViewport* GetViewport() { return &m_Viewport; }
+	VkRect2D* GetScissor() { return &m_Scissor; }
+
 	void Initialize(const ShaderSettings& _ShaderSettings);
 	void Cleanup();
 	void Recreate(const ShaderSettings& _ShaderSettings);

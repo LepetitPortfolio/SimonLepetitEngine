@@ -159,49 +159,30 @@ void VulkanCommandManager::EndCommandBuffer(VkCommandBuffer _CommandBuffer)
 
 void VulkanCommandManager::RecordCommandBuffer(CommandBufferRecordInfo _CommandBufferRecordInfo)
 {
-	RecordCommandBuffer(_CommandBufferRecordInfo.CommandBuffer, _CommandBufferRecordInfo.ImageIndex, _CommandBufferRecordInfo.RenderPass, _CommandBufferRecordInfo.Framebuffer, _CommandBufferRecordInfo.Extent,
-		_CommandBufferRecordInfo.Pipeline, _CommandBufferRecordInfo.PipelineLayout, _CommandBufferRecordInfo.VertexBuffer, _CommandBufferRecordInfo.IndexBuffer,
-		*_CommandBufferRecordInfo.DescriptorSets, _CommandBufferRecordInfo.CurrentFrame, _CommandBufferRecordInfo.IndexCount);
-}
-
-void VulkanCommandManager::RecordCommandBuffer(VkCommandBuffer _CommandBuffer, uint32_t _ImageIndex, VkRenderPass _RenderPass,VkFramebuffer _Framebuffer, 
-                                               VkExtent2D _Extent, VkPipeline _Pipeline, VkPipelineLayout _PipelineLayout, VkBuffer _VertexBuffer, 
-                                               VkBuffer _IndexBuffer, const std::vector<VkDescriptorSet>& _DescriptorSets, uint32_t _CurrentFrame, uint32_t _IndexCount)
-{
-    if (_DescriptorSets.empty() || _DescriptorSets.size() <= _CurrentFrame)
+    if (_CommandBufferRecordInfo.DescriptorSets->empty() || _CommandBufferRecordInfo.DescriptorSets->size() <= _CommandBufferRecordInfo.CurrentFrame)
     {
         throw std::runtime_error("invalid descriptor set for current frame!");
     }
 
-    vkCmdBindPipeline(_CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _Pipeline);
+    vkCmdBindPipeline(_CommandBufferRecordInfo.CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _CommandBufferRecordInfo.Pipeline);
 
-	VkBuffer vertexBuffers[] = { _VertexBuffer };
-	VkDeviceSize offsets[] = { 0 };
-	vkCmdBindVertexBuffers(_CommandBuffer, 0, 1, vertexBuffers, offsets);
+    VkBuffer vertexBuffers[] = { _CommandBufferRecordInfo.VertexBuffer };
+    VkDeviceSize offsets[] = { 0 };
+    vkCmdBindVertexBuffers(_CommandBufferRecordInfo.CommandBuffer, 0, 1, vertexBuffers, offsets);
 
-	vkCmdBindIndexBuffer(_CommandBuffer, _IndexBuffer, 0, VK_INDEX_TYPE_UINT32);
+    vkCmdBindIndexBuffer(_CommandBufferRecordInfo.CommandBuffer, _CommandBufferRecordInfo.IndexBuffer, 0, VK_INDEX_TYPE_UINT32);
 
-    VkViewport viewport{};
-    viewport.x = 0.0f;
-    viewport.y = 0.0f;
-    viewport.width = static_cast<float>(_Extent.width);
-    viewport.height = static_cast<float>(_Extent.height);
-    viewport.minDepth = 0.0f;
-    viewport.maxDepth = 1.0f;
-    vkCmdSetViewport(_CommandBuffer, 0, 1, &viewport);
-    VkRect2D scissor{};
-    scissor.offset = { 0, 0 };
-    scissor.extent = _Extent;
-    vkCmdSetScissor(_CommandBuffer, 0, 1, &scissor);
+    vkCmdSetViewport(_CommandBufferRecordInfo.CommandBuffer, 0, 1, _CommandBufferRecordInfo.Viewport);
+    vkCmdSetScissor(_CommandBufferRecordInfo.CommandBuffer, 0, 1, _CommandBufferRecordInfo.Scissor);
 
-    vkCmdBindDescriptorSets(_CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _PipelineLayout, 0, 1, &_DescriptorSets[_CurrentFrame], 0, nullptr);
+    vkCmdBindDescriptorSets(_CommandBufferRecordInfo.CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _CommandBufferRecordInfo.PipelineLayout, 0, 1, &_CommandBufferRecordInfo.DescriptorSets->at(_CommandBufferRecordInfo.CurrentFrame), 0, nullptr);
 
-    if (_IndexCount == 0)
+    if (_CommandBufferRecordInfo.IndexCount == 0)
     {
         std::cout << "warning: IndexCount is 0, nothing to draw" << std::endl;
         return;
     }
 
-    vkCmdDrawIndexed(_CommandBuffer, static_cast<uint32_t>(_IndexCount), 1, 0, 0, 0);
+    vkCmdDrawIndexed(_CommandBufferRecordInfo.CommandBuffer, static_cast<uint32_t>(_CommandBufferRecordInfo.IndexCount), 1, 0, 0, 0);
     //vkCmdDraw(_CommandBuffer, 3, 1, 0, 0);
 }

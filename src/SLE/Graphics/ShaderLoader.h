@@ -14,6 +14,8 @@ public :
 	template<typename T>
 	static Shader* LoadVertexFragmentShader(std::string _ShaderName, const char* _VertexShaderFilename, const char* _FragmentShaderFilename);
 
+	static Shader* LoadVertexFragmentShader(std::string _ShaderName, const char* _VertexShaderFilename, const char* _FragmentShaderFilename, size_t _VertexSize = sizeof(StandardVertex));
+
 	//template<typename T>
 	//static Shader* LoadComputeShader(std::string _ShaderName, const char* _ComputeShaderFilename);
 

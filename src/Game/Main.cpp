@@ -27,7 +27,8 @@ int main()
 
         
         //Shader* shader = ShaderLoader::LoadVertexFragmentShader<EmptyVertex>("BasicShader", vertexShader.c_str(), fragmentShader.c_str());
-        Shader* shader = ShaderLoader::LoadVertexFragmentShader<Vertex>("BasicShader", vertexShader.c_str(), fragmentShader.c_str());
+        //Shader* shader = ShaderLoader::LoadVertexFragmentShader<Vertex>("BasicShader", vertexShader.c_str(), fragmentShader.c_str());
+        Shader* shader = ShaderLoader::LoadVertexFragmentShader("BasicShader", vertexShader.c_str(), fragmentShader.c_str(), sizeof(Vertex));
 
         Texture* texture = TextureLoader::LoadTexture(textureFile.c_str());
         //Texture* texture = TextureLoader::LoadTexture(simpleTextureFile.c_str());
