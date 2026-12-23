@@ -139,7 +139,7 @@ void VulkanPipeline::CreateDescriptorSetLayout(const std::vector<VkDescriptorSet
 
 	if (vkCreateDescriptorSetLayout(GlobalFunctionLibrary::GetVulkanDevice()->GetLogicalDevice(), &descriptorSetLayoutCreateInfo, nullptr, &m_DescriptorSetLayout) != VK_SUCCESS)
 	{
-		Err() << "failed to create descriptor set layout!" << std::endl;
+		throw std::runtime_error("failed to create descriptor set layout!");
 	}
 }
 
@@ -231,10 +231,8 @@ PipelineConfigInfo VulkanPipeline::CreatePipelineConfigInfo(const ShaderSettings
 
 	VkPipelineDepthStencilStateCreateInfo depthStencil{};
 	depthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
-	//depthStencil.depthTestEnable = VK_TRUE;
-	//depthStencil.depthWriteEnable = VK_TRUE;
-	depthStencil.depthTestEnable = VK_FALSE;
-	depthStencil.depthWriteEnable = VK_FALSE;
+	depthStencil.depthTestEnable = VK_TRUE;
+	depthStencil.depthWriteEnable = VK_TRUE;
 	depthStencil.depthCompareOp = VK_COMPARE_OP_LESS;
 	depthStencil.depthBoundsTestEnable = VK_FALSE;
 	depthStencil.minDepthBounds = 0.0f;
@@ -253,6 +251,7 @@ PipelineConfigInfo VulkanPipeline::CreatePipelineConfigInfo(const ShaderSettings
 	configInfo.MultisampleInfo = multisampling;
 	configInfo.ColorBlendAttachment = colorBlendAttachment;
 	configInfo.ColorBlendInfo = colorBlending;
+	configInfo.ColorBlendInfo.pAttachments = &configInfo.ColorBlendAttachment;
 	configInfo.DepthStencilInfo = depthStencil;
 	configInfo.DynamicStateEnables = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
 	configInfo.DynamicStateInfo = dynamicState;

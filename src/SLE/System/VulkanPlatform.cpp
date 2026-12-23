@@ -55,6 +55,17 @@ void VulkanPlatform::InitVulkan(WindowPlatform* _WindowPlatform)
 void VulkanPlatform::DrawFrame(CameraBase* _Camera, float _DeltaTime)
 {
     const uint32_t frameInFlight = m_VulkanData.CurrentFrameIndexInFlight;
+    GLFWwindow* window = GlobalFunctionLibrary::GetWindow();
+    int framebufferWidth = 0;
+    int framebufferHeight = 0;
+    glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+    const VkExtent2D currentExtent = m_VulkanSwapchain->GetExtent();
+    if (framebufferWidth > 0 && framebufferHeight > 0 &&
+        (static_cast<uint32_t>(framebufferWidth) != currentExtent.width || static_cast<uint32_t>(framebufferHeight) != currentExtent.height))
+    {
+        RecreateSwapchain();
+        return;
+    }
     VkDevice device = m_VulkanDevice->GetLogicalDevice();
 
     VkFence inFlightFence = m_VulkanData.InFlightFences[frameInFlight];

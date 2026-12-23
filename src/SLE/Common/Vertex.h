@@ -299,9 +299,10 @@ public:
         
         uint64_t vertexSize = sizeof(Vertex);
 
-        if(!_OutVertex)
+        Vertex convertedVertex{};
+        if (!_OutVertex)
         {
-            _OutVertex = new Vertex();
+            _OutVertex = &convertedVertex;
         }
 
         if (_VertexSize == 0)

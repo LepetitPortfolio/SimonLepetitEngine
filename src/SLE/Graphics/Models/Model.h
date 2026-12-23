@@ -26,7 +26,7 @@ public:
 	Model(const Model&) = delete;
 	Model& operator=(const Model&) = delete;
 
-	std::vector<StandardVertex>& GetVertices();
+	std::vector<Vertex>& GetVertices();
 	std::vector<uint32_t>& GetIndices();
 
 	VkBuffer GetVertexBuffer() const { return m_VertexBuffer; }
@@ -53,14 +53,14 @@ public:
 	//virtual void SetTexture(Texture* _Texture)override final;
 	//virtual const Texture* GetTexture() const override final;
 
-	void AddVertex(StandardVertex _Vertex);
+	void AddVertex(Vertex _Vertex);
 	void AddIndex(uint32_t _Index);
 
 protected:
 
 	Time m_StartTime;
 
-	std::vector<StandardVertex> m_Vertices;
+	std::vector<Vertex> m_Vertices;
 	VkBuffer m_VertexBuffer;
 	VkDeviceMemory m_VertexBufferMemory;
 	uint32_t m_VertexCount;
@@ -76,8 +76,6 @@ protected:
 
 	bool m_HasIndexBuffer = false;
 	bool m_IsDestroyed = false;
-
-
 
 	void CreateVertexBuffers();
 	void CreateIndexBuffers();

@@ -8,6 +8,8 @@
 #include "../System/AssetDataManagerBase.h"
 
 #include <unordered_map>
+#include <algorithm>
+#include <stdexcept>
 
 Shader* ShaderLoader::LoadVertexFragmentShader(std::string _ShaderName, const char* _VertexShaderFilename, const char* _FragmentShaderFilename, size_t _VertexSize)
 {
@@ -92,8 +94,7 @@ void ShaderLoader::ReflectShaderBindings(ShaderType _ShaderType, const std::vect
 
 	if (result != SPV_REFLECT_RESULT_SUCCESS)
 	{
-		std::cerr << "Erreur : Impossible de charger le module SPIR-V pour la réflexion." << std::endl;
-		return;
+		throw std::runtime_error("Impossible de charger le module SPIR-V pour la réflexion.");
 	}
 
 
@@ -115,7 +116,23 @@ void ShaderLoader::ReflectShaderBindings(ShaderType _ShaderType, const std::vect
 			layoutBinding.stageFlags = static_cast<VkShaderStageFlagBits>(_ShaderType);
 
 
-			_Bindings->push_back(layoutBinding);
+			auto existing = std::find_if(_Bindings->begin(), _Bindings->end(), [&](const VkDescriptorSetLayoutBinding& candidate)
+			{
+				return candidate.binding == layoutBinding.binding;
+			});
+			if (existing == _Bindings->end())
+			{
+				_Bindings->push_back(layoutBinding);
+			}
+			else
+			{
+				if (existing->descriptorType != layoutBinding.descriptorType || existing->descriptorCount != layoutBinding.descriptorCount)
+				{
+					spvReflectDestroyShaderModule(&module);
+					throw std::runtime_error("incompatible shader descriptor declarations for the same binding");
+				}
+				existing->stageFlags |= layoutBinding.stageFlags;
+			}
 		}
 	}
 
@@ -144,7 +161,7 @@ VkShaderModule ShaderLoader::CreateShaderModule(const std::vector<char>& _Shader
 
 	if (vkCreateShaderModule(GlobalFunctionLibrary::GetVulkanDevice()->GetLogicalDevice(), &shaderModuleCreateInfo, nullptr, &shaderModule) != VK_SUCCESS)
 	{
-		Err() << "failed to create shader module!" << std::endl;
+		throw std::runtime_error("failed to create shader module!");
 	}
 
 	return shaderModule;

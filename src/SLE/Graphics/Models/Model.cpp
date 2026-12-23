@@ -27,7 +27,7 @@ Model::~Model()
 	Destroy();
 }
 
-std::vector<StandardVertex>& Model::GetVertices()
+std::vector<Vertex>& Model::GetVertices()
 {
 	return m_Vertices;
 }
@@ -70,11 +70,11 @@ void Model::Draw(VkCommandBuffer _CommandBuffer)
 	scissor.extent = extent;
 	vkCmdSetScissor(_CommandBuffer, 0, 1, &scissor);
 
-	if (m_HasIndexBuffer) 
+	if (m_HasIndexBuffer)
 	{
 		vkCmdDrawIndexed(_CommandBuffer, m_IndexCount, 1, 0, 0, 0);
 	}
-	else 
+	else
 	{
 		vkCmdDraw(_CommandBuffer, m_VertexCount, 1, 0, 0);
 	}
@@ -86,7 +86,7 @@ void Model::Bind(VkCommandBuffer _CommandBuffer)
 	VkDeviceSize offsets[] = { 0 };
 	vkCmdBindVertexBuffers(_CommandBuffer, 0, 1, vertexBuffers, offsets);
 
-	if (m_HasIndexBuffer) 
+	if (m_HasIndexBuffer)
 	{
 		vkCmdBindIndexBuffer(_CommandBuffer, m_IndexBuffer, 0, VK_INDEX_TYPE_UINT32);
 	}
@@ -109,7 +109,7 @@ void Model::Destroy()
 	bufferManager->DestroyBuffer(m_IndexBuffer, m_IndexBufferMemory);
 }
 
-void Model::AddVertex(StandardVertex _Vertex)
+void Model::AddVertex(Vertex _Vertex)
 {
 	m_Vertices.push_back(_Vertex);
 }
@@ -138,7 +138,7 @@ void Model::CreateIndexBuffers()
 {
 	VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 	uint32_t maxFramesInFlight = GlobalFunctionLibrary::GetConfig()->MaxFramesInFlight;
-	
+
 	bufferManager->CreateUniformBuffer(maxFramesInFlight, m_UniformBuffers, m_UniformBuffersMemory, m_UniformBuffersMapped);
 }*/
 
@@ -149,7 +149,7 @@ void Model::LoadModel(const std::string& _Filepath)
 	std::vector<tinyobj::material_t> materials;
 	std::string warn, err;
 
-	if (!tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, _Filepath.c_str())) 
+	if (!tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, _Filepath.c_str()))
 	{
 		throw std::runtime_error(warn + err);
 	}
@@ -157,16 +157,16 @@ void Model::LoadModel(const std::string& _Filepath)
 	m_Vertices.clear();
 	m_Indices.clear();
 
-	std::unordered_map<StandardVertex, uint32_t> uniqueVertices{};
-	for (const auto& shape : shapes) 
+	std::unordered_map<Vertex, uint32_t> uniqueVertices{};
+	for (const auto& shape : shapes)
 	{
-		for (const auto& index : shape.mesh.indices) 
+		for (const auto& index : shape.mesh.indices)
 		{
-			StandardVertex vertex{};
+			Vertex vertex{};
 
-			if (index.vertex_index >= 0) 
+			if (index.vertex_index >= 0)
 			{
-				vertex.Position = 
+				vertex.Position =
 				{
 					attrib.vertices[3 * index.vertex_index + 0],
 					attrib.vertices[3 * index.vertex_index + 1],
@@ -189,16 +189,21 @@ void Model::LoadModel(const std::string& _Filepath)
 				}
 			}
 
-			if (index.texcoord_index >= 0) 
+			if (index.texcoord_index >= 0 && 2 * index.texcoord_index + 1 < static_cast<int>(attrib.texcoords.size()))
 			{
-				vertex.UV = 
+				vertex.UV =
 				{
 					attrib.texcoords[2 * index.texcoord_index + 0],
 					attrib.texcoords[2 * index.texcoord_index + 1],
 				};
 			}
 
-			if (uniqueVertices.count(vertex) == 0) 
+			if (index.normal_index >= 0 && 3 * index.normal_index + 2 < static_cast<int>(attrib.normals.size()))
+			{
+				vertex.Normal = { attrib.normals[3 * index.normal_index], attrib.normals[3 * index.normal_index + 1], attrib.normals[3 * index.normal_index + 2] };
+			}
+
+			if (uniqueVertices.count(vertex) == 0)
 			{
 				uniqueVertices[vertex] = static_cast<uint32_t>(m_Vertices.size());
 				m_Vertices.push_back(vertex);

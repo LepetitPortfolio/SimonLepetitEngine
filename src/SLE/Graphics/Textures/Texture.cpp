@@ -1,4 +1,6 @@
 #include "Texture.h"
+#include <stdexcept>
+#include <string>
 
 #include "../../Core/GlobalFunctionLibrary.h"
 #include "../../System/AssetDataManager.h"
@@ -51,7 +53,7 @@ void Texture::CreateTextureImage(const char* _FilePath)
 
 	if (!pixels)
 	{
-		Err() << "failed to load texture image!" << std::endl;
+		throw std::runtime_error(std::string("failed to load texture image: ") + _FilePath + " (" + stbi_failure_reason() + ")");
 	}
 
 	VulkanDevice* vulkanDevice = GlobalFunctionLibrary::GetVulkanDevice();
@@ -105,6 +107,6 @@ void Texture::CreateTextureSampler()
 
 	if (vkCreateSampler(vulkanDevice->GetLogicalDevice(), &samplerCreateInfo, nullptr, &m_TextureSampler) != VK_SUCCESS)
 	{
-		Err() << "failed to create texture sampler!" << std::endl;
+		throw std::runtime_error("failed to create texture sampler!");
 	}
 }

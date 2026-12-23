@@ -116,7 +116,7 @@ void Mesh::UpdateDescriptorSets()
 
 	if (vkAllocateDescriptorSets(vulkanDevice->GetLogicalDevice(), &setAllocateInfo, m_DescriptorSets.data()) != VK_SUCCESS)
 	{
-		Err() << "failed to allocate descriptor sets!" << std::endl;
+		throw std::runtime_error("failed to allocate descriptor sets!");
 	}
 
 	for (size_t frameIndex = 0; frameIndex < maxFramesInFlight; frameIndex++)
@@ -189,9 +189,9 @@ void Mesh::CreateConvertedVertexBuffer()
 		{
 			std::vector<EmptyVertex> emptyVertices;
 			emptyVertices.reserve(m_Model->GetVertices().size());
-			for (const StandardVertex& v : m_Model->GetVertices())
+			for (const Vertex& v : m_Model->GetVertices())
 			{
-				emptyVertices.push_back(EmptyVertex::ToVertexType(v, sizeof(StandardVertex)));
+				emptyVertices.push_back(EmptyVertex::ToVertexType(v, sizeof(Vertex)));
 			}
 			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 			bufferManager->CreateVertexBuffer(emptyVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
@@ -201,9 +201,9 @@ void Mesh::CreateConvertedVertexBuffer()
 		{
 			std::vector<BasicVertex> basicVertices;
 			basicVertices.reserve(m_Model->GetVertices().size());
-			for (const StandardVertex& v : m_Model->GetVertices())
+			for (const Vertex& v : m_Model->GetVertices())
 			{
-				basicVertices.push_back(BasicVertex::ToVertexType(v, sizeof(StandardVertex)));
+				basicVertices.push_back(BasicVertex::ToVertexType(v, sizeof(Vertex)));
 			}
 			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 			bufferManager->CreateVertexBuffer(basicVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
@@ -213,9 +213,9 @@ void Mesh::CreateConvertedVertexBuffer()
 		{
 			std::vector<ColoredVertex> coloredVertices;
 			coloredVertices.reserve(m_Model->GetVertices().size());
-			for (const StandardVertex& v : m_Model->GetVertices())
+			for (const Vertex& v : m_Model->GetVertices())
 			{
-				coloredVertices.push_back(ColoredVertex::ToVertexType(v, sizeof(StandardVertex)));
+				coloredVertices.push_back(ColoredVertex::ToVertexType(v, sizeof(Vertex)));
 			}
 			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 			bufferManager->CreateVertexBuffer(coloredVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
@@ -225,7 +225,7 @@ void Mesh::CreateConvertedVertexBuffer()
 		{
 			std::vector<StandardVertex> standardVertices;
 			standardVertices.reserve(m_Model->GetVertices().size());
-			for (const StandardVertex& v : m_Model->GetVertices())
+			for (const Vertex& v : m_Model->GetVertices())
 			{
 				standardVertices.push_back(v);
 			}
@@ -237,9 +237,9 @@ void Mesh::CreateConvertedVertexBuffer()
 		{
 			std::vector<Vertex> vertexVertices;
 			vertexVertices.reserve(m_Model->GetVertices().size());
-			for (const StandardVertex& v : m_Model->GetVertices())
+			for (const Vertex& v : m_Model->GetVertices())
 			{
-				vertexVertices.push_back(Vertex::ToVertexType(v, sizeof(StandardVertex)));
+				vertexVertices.push_back(Vertex::ToVertexType(v, sizeof(Vertex)));
 			}
 			VulkanBufferManager* bufferManager = GlobalFunctionLibrary::GetVulkanPlatform()->GetBufferManager();
 			bufferManager->CreateVertexBuffer(vertexVertices, m_ConvertedVertexBuffer, m_ConvertedVertexBufferMemory);
@@ -281,7 +281,7 @@ void Mesh::CreateDescriptorPool()
 
 	if (vkCreateDescriptorPool(vulkanDevice->GetLogicalDevice(), &poolCreateInfo, nullptr, &m_DescriptorPool) != VK_SUCCESS)
 	{
-		Err() << "failed to create descriptor pool!" << std::endl;
+		throw std::runtime_error("failed to create descriptor pool!");
 	}
 }
 

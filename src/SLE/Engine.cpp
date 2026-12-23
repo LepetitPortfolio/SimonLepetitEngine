@@ -1,4 +1,5 @@
 #include "Engine.h"
+#include "Common/Clock.h"
 #include "Common/Error.h"
 #include "Common/Time.h"
 #include "GameplayConcepts/CameraBase.h"
@@ -106,16 +107,18 @@ void Engine::MainLoop()
 	VulkanDevice* vulkanDevice = m_VulkanPlatform->GetDevice();
 	VulkanRenderer* vulkanRenderer = m_VulkanPlatform->GetVulkanRenderer();
 
-	Time timer;
+	Clock frameClock;
+	Time deltaTime;
 
 	while (!m_WindowPlatform->ShouldClose())
 	{
 		glfwPollEvents();
 
 		m_InputManager->Update();
-		m_SceneManager->UpdateCurrentScene(timer.GetTimeInSeconds());
+		m_SceneManager->UpdateCurrentScene(deltaTime.GetTimeInSeconds());
 
-		m_VulkanPlatform->DrawFrame(m_MainCamera, timer.GetTimeInSeconds());
+		m_VulkanPlatform->DrawFrame(m_MainCamera, deltaTime.GetTimeInSeconds());
+		deltaTime = frameClock.Restart();
 		
 	}
 

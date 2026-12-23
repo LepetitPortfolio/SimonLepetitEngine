@@ -188,7 +188,7 @@ Time operator-(Time _Left, Time _Right);
  * @note Cette fonction semble contenir une erreur : elle retourne `_Left` par valeur au lieu de `Time&`.
  * Elle devrait probablement être : `Time& operator+=(Time& _Left, Time _Right)`.
  */
-Time& operator+=(Time _Left, Time _Right);
+Time& operator+=(Time& _Left, Time _Right);
 
 /**
  * Soustrait une durée à une autre (version avec affectation).
@@ -199,7 +199,7 @@ Time& operator+=(Time _Left, Time _Right);
  * @note Cette fonction semble contenir une erreur : elle retourne `_Left` par valeur au lieu de `Time&`.
  * Elle devrait probablement être : `Time& operator-=(Time& _Left, Time _Right)`.
  */
-Time& operator-=(Time _Left, Time _Right);
+Time& operator-=(Time& _Left, Time _Right);
 
 /**
  * Multiplie une durée par un facteur flottant.
@@ -242,7 +242,7 @@ Time operator*(int64_t _Left, Time _Right);
  * @note Cette fonction semble contenir une erreur : elle retourne `_Left` par valeur au lieu de `Time&`.
  * Elle devrait probablement être : `Time& operator*=(Time& _Left, float _Right)`.
  */
-Time& operator*=(Time _Left, float _Right);
+Time& operator*=(Time& _Left, float _Right);
 
 /**
  * Multiplie une durée par un facteur entier (64 bits) (version avec affectation).
@@ -253,7 +253,7 @@ Time& operator*=(Time _Left, float _Right);
  * @note Cette fonction semble contenir une erreur : elle retourne `_Left` par valeur au lieu de `Time&`.
  * Elle devrait probablement être : `Time& operator*=(Time& _Left, int64_t _Right)`.
  */
-Time& operator*=(Time _Left, int64_t _Right);
+Time& operator*=(Time& _Left, int64_t _Right);
 
 /**
  * Divise une durée par un facteur flottant.
@@ -301,7 +301,7 @@ Time operator/(int64_t _Left, Time _Right);
  * @note Cette fonction semble contenir une erreur : elle retourne `_Left` par valeur au lieu de `Time&`.
  * Elle devrait probablement être : `Time& operator/=(Time& _Left, float _Right)`.
  */
-Time& operator/=(Time _Left, float _Right);
+Time& operator/=(Time& _Left, float _Right);
 
 /**
  * Divise une durée par un facteur entier (64 bits) (version avec affectation).
@@ -313,7 +313,7 @@ Time& operator/=(Time _Left, float _Right);
  * @note Cette fonction semble contenir une erreur : elle retourne `_Left` par valeur au lieu de `Time&`.
  * Elle devrait probablement être : `Time& operator/=(Time& _Left, int64_t _Right)`.
  */
-Time& operator/=(Time _Left, int64_t _Right);
+Time& operator/=(Time& _Left, int64_t _Right);
 
 /**
  * Divise deux durées et retourne le résultat sous forme de float (rapport).
@@ -343,6 +343,6 @@ Time operator%(Time _Left, Time _Right);
  * @note Cette fonction semble contenir une erreur : elle retourne `_Left` par valeur au lieu de `Time&`.
  * Elle devrait probablement être : `Time& operator%=(Time& _Left, Time _Right)`.
  */
-Time& operator%=(Time _Left, Time _Right);
+Time& operator%=(Time& _Left, Time _Right);
 
 #include "Time.inl"
