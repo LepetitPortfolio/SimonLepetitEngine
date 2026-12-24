@@ -25,8 +25,9 @@ void VulkanPipeline::Initialize(const ShaderSettings& _ShaderSettings)
 	m_VertexInputAttributeDescriptions = std::vector<VkVertexInputAttributeDescription>(_ShaderSettings.VertexInputAttributeDescriptions);
 	m_PipelineShaderInfo = std::vector<VkPipelineShaderStageCreateInfo>(_ShaderSettings.PipelineShaderInfo);
 
-	PipelineConfigInfo pipelineConfigInfo = CreatePipelineConfigInfo(_ShaderSettings);
-	CreatePipeline(m_PipelineShaderInfo, pipelineConfigInfo);
+	PipelineConfigInfo pipelineConfigInfo{};
+
+	CreatePipeline(m_PipelineShaderInfo, _ShaderSettings);
 }
 
 void VulkanPipeline::Cleanup()
@@ -67,8 +68,7 @@ void VulkanPipeline::Recreate(const ShaderSettings& _ShaderSettings)
 	vkDestroyPipeline(vulkanDevice->GetLogicalDevice(), m_Pipeline, nullptr);
 	vkDestroyPipelineLayout(vulkanDevice->GetLogicalDevice(), m_PipelineLayout, nullptr);
 
-	PipelineConfigInfo pipelineConfigInfo = CreatePipelineConfigInfo(_ShaderSettings);
-	CreatePipeline(m_PipelineShaderInfo, pipelineConfigInfo);
+	CreatePipeline(m_PipelineShaderInfo, _ShaderSettings);
 }
 
 void VulkanPipeline::Bind(VkCommandBuffer _CommandBuffer)
@@ -76,78 +76,13 @@ void VulkanPipeline::Bind(VkCommandBuffer _CommandBuffer)
 	vkCmdBindPipeline(_CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline);
 }
 
-void VulkanPipeline::EnableAlphaBlending(PipelineConfigInfo& _ConfigInfo)
-{
-	_ConfigInfo.ColorBlendAttachment.blendEnable = VK_TRUE;
-	_ConfigInfo.ColorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-	_ConfigInfo.ColorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
-	_ConfigInfo.ColorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
-	_ConfigInfo.ColorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
-	_ConfigInfo.ColorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
-	_ConfigInfo.ColorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
-	_ConfigInfo.ColorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
-}
-
-void VulkanPipeline::CreatePipeline(const std::vector<VkPipelineShaderStageCreateInfo>& _ShaderStagesCreateInfo, const PipelineConfigInfo& _ConfigInfo)
+void VulkanPipeline::CreatePipeline(const std::vector<VkPipelineShaderStageCreateInfo>& _ShaderStagesCreateInfo, const ShaderSettings& _ShaderSettings)
 {
 	VulkanDevice* vulkanDevice = GlobalFunctionLibrary::GetVulkanDevice();
-
-	std::vector<VkVertexInputBindingDescription> bindingDescriptions = std::vector<VkVertexInputBindingDescription>(_ConfigInfo.BindingDescriptions);
-	std::vector<VkVertexInputAttributeDescription> attributeDescriptions = std::vector<VkVertexInputAttributeDescription>(_ConfigInfo.AttributeDescriptions);
-
-	VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
-	vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-	vertexInputInfo.vertexAttributeDescriptionCount = static_cast<uint32_t>(attributeDescriptions.size());
-	vertexInputInfo.vertexBindingDescriptionCount = static_cast<uint32_t>(bindingDescriptions.size());
-	vertexInputInfo.pVertexAttributeDescriptions = attributeDescriptions.data();
-	vertexInputInfo.pVertexBindingDescriptions = bindingDescriptions.data();
-
-	VkGraphicsPipelineCreateInfo pipelineInfo{};
-	pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
-	pipelineInfo.stageCount = static_cast<uint32_t>(_ShaderStagesCreateInfo.size());
-	pipelineInfo.pStages = _ShaderStagesCreateInfo.data();
-	pipelineInfo.pVertexInputState = &vertexInputInfo;
-	pipelineInfo.pInputAssemblyState = &_ConfigInfo.InputAssemblyInfo;
-	pipelineInfo.pViewportState = &_ConfigInfo.ViewportInfo;
-	pipelineInfo.pRasterizationState = &_ConfigInfo.RasterizationInfo;
-	pipelineInfo.pMultisampleState = &_ConfigInfo.MultisampleInfo;
-	pipelineInfo.pColorBlendState = &_ConfigInfo.ColorBlendInfo;
-	pipelineInfo.pDepthStencilState = &_ConfigInfo.DepthStencilInfo;
-	pipelineInfo.pDynamicState = &_ConfigInfo.DynamicStateInfo;
-
-	pipelineInfo.layout = _ConfigInfo.PipelineLayout;
-	pipelineInfo.renderPass = _ConfigInfo.RenderPass;
-	pipelineInfo.subpass = _ConfigInfo.Subpass;
-
-	pipelineInfo.basePipelineIndex = -1;
-	pipelineInfo.basePipelineHandle = VK_NULL_HANDLE;
-
-	if (vkCreateGraphicsPipelines(vulkanDevice->GetLogicalDevice(), VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &m_Pipeline) != VK_SUCCESS)
-	{
-		throw std::runtime_error("failed to create graphics pipeline");
-	}
-}
-
-void VulkanPipeline::CreateDescriptorSetLayout(const std::vector<VkDescriptorSetLayoutBinding>& _Bindings)
-{
-	m_LayoutBinding = std::vector<VkDescriptorSetLayoutBinding>(_Bindings);
-
-	VkDescriptorSetLayoutCreateInfo descriptorSetLayoutCreateInfo{};
-	descriptorSetLayoutCreateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-	descriptorSetLayoutCreateInfo.bindingCount = static_cast<uint32_t>(m_LayoutBinding.size());
-	descriptorSetLayoutCreateInfo.pBindings = m_LayoutBinding.data();
-
-	if (vkCreateDescriptorSetLayout(GlobalFunctionLibrary::GetVulkanDevice()->GetLogicalDevice(), &descriptorSetLayoutCreateInfo, nullptr, &m_DescriptorSetLayout) != VK_SUCCESS)
-	{
-		throw std::runtime_error("failed to create descriptor set layout!");
-	}
-}
-
-PipelineConfigInfo VulkanPipeline::CreatePipelineConfigInfo(const ShaderSettings& _ShaderSettings)
-{
 	VulkanPlatform* vulkanPlatform = GlobalFunctionLibrary::GetVulkanPlatform();
-	VulkanDevice* vulkanDevice = GlobalFunctionLibrary::GetVulkanDevice();
 	VkExtent2D swapChainExtent = vulkanPlatform->GetVulkanSwapchain()->GetExtent();
+
+	PipelineConfigInfo pipelineConfigInfo{};
 
 	m_DynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
 
@@ -241,26 +176,73 @@ PipelineConfigInfo VulkanPipeline::CreatePipelineConfigInfo(const ShaderSettings
 	depthStencil.front = {};
 	depthStencil.back = {};
 
-	PipelineConfigInfo configInfo{};
-	configInfo.InputAssemblyInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
-	configInfo.InputAssemblyInfo.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-	configInfo.InputAssemblyInfo.primitiveRestartEnable = VK_FALSE;
+	pipelineConfigInfo.InputAssemblyInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+	pipelineConfigInfo.InputAssemblyInfo.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+	pipelineConfigInfo.InputAssemblyInfo.primitiveRestartEnable = VK_FALSE;
 
-	configInfo.ViewportInfo = viewportState;
-	configInfo.RasterizationInfo = rasterizer;
-	configInfo.MultisampleInfo = multisampling;
-	configInfo.ColorBlendAttachment = colorBlendAttachment;
-	configInfo.ColorBlendInfo = colorBlending;
-	configInfo.ColorBlendInfo.pAttachments = &configInfo.ColorBlendAttachment;
-	configInfo.DepthStencilInfo = depthStencil;
-	configInfo.DynamicStateEnables = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
-	configInfo.DynamicStateInfo = dynamicState;
-	configInfo.PipelineLayout = m_PipelineLayout;
-	configInfo.RenderPass = _ShaderSettings.RenderPass;
-	configInfo.Subpass = 0;
+	pipelineConfigInfo.ViewportInfo = viewportState;
+	pipelineConfigInfo.RasterizationInfo = rasterizer;
+	pipelineConfigInfo.MultisampleInfo = multisampling;
+	pipelineConfigInfo.ColorBlendAttachment = colorBlendAttachment;
+	pipelineConfigInfo.ColorBlendInfo = colorBlending;
+	pipelineConfigInfo.DepthStencilInfo = depthStencil;
+	pipelineConfigInfo.DynamicStateEnables = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+	pipelineConfigInfo.DynamicStateInfo = dynamicState;
+	pipelineConfigInfo.PipelineLayout = m_PipelineLayout;
+	pipelineConfigInfo.RenderPass = _ShaderSettings.RenderPass;
+	pipelineConfigInfo.Subpass = 0;
 
-	configInfo.BindingDescriptions = m_VertexInputBindingDescriptions;
-	configInfo.AttributeDescriptions = m_VertexInputAttributeDescriptions;
+	pipelineConfigInfo.BindingDescriptions = m_VertexInputBindingDescriptions;
+	pipelineConfigInfo.AttributeDescriptions = m_VertexInputAttributeDescriptions;
 
-	return configInfo;
+
+	std::vector<VkVertexInputBindingDescription> bindingDescriptions = std::vector<VkVertexInputBindingDescription>(pipelineConfigInfo.BindingDescriptions);
+	std::vector<VkVertexInputAttributeDescription> attributeDescriptions = std::vector<VkVertexInputAttributeDescription>(pipelineConfigInfo.AttributeDescriptions);
+
+	VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
+	vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+	vertexInputInfo.vertexAttributeDescriptionCount = static_cast<uint32_t>(attributeDescriptions.size());
+	vertexInputInfo.vertexBindingDescriptionCount = static_cast<uint32_t>(bindingDescriptions.size());
+	vertexInputInfo.pVertexAttributeDescriptions = attributeDescriptions.data();
+	vertexInputInfo.pVertexBindingDescriptions = bindingDescriptions.data();
+
+	VkGraphicsPipelineCreateInfo pipelineInfo{};
+	pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+	pipelineInfo.stageCount = static_cast<uint32_t>(_ShaderStagesCreateInfo.size());
+	pipelineInfo.pStages = _ShaderStagesCreateInfo.data();
+	pipelineInfo.pVertexInputState = &vertexInputInfo;
+	pipelineInfo.pInputAssemblyState = &pipelineConfigInfo.InputAssemblyInfo;
+	pipelineInfo.pViewportState = &pipelineConfigInfo.ViewportInfo;
+	pipelineInfo.pRasterizationState = &pipelineConfigInfo.RasterizationInfo;
+	pipelineInfo.pMultisampleState = &pipelineConfigInfo.MultisampleInfo;
+	pipelineInfo.pColorBlendState = &pipelineConfigInfo.ColorBlendInfo;
+	pipelineInfo.pDepthStencilState = &pipelineConfigInfo.DepthStencilInfo;
+	pipelineInfo.pDynamicState = &pipelineConfigInfo.DynamicStateInfo;
+
+	pipelineInfo.layout = pipelineConfigInfo.PipelineLayout;
+	pipelineInfo.renderPass = pipelineConfigInfo.RenderPass;
+	pipelineInfo.subpass = pipelineConfigInfo.Subpass;
+
+	pipelineInfo.basePipelineIndex = -1;
+	pipelineInfo.basePipelineHandle = VK_NULL_HANDLE;
+
+	if (vkCreateGraphicsPipelines(vulkanDevice->GetLogicalDevice(), VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &m_Pipeline) != VK_SUCCESS)
+	{
+		throw std::runtime_error("failed to create graphics pipeline");
+	}
+}
+
+void VulkanPipeline::CreateDescriptorSetLayout(const std::vector<VkDescriptorSetLayoutBinding>& _Bindings)
+{
+	m_LayoutBinding = std::vector<VkDescriptorSetLayoutBinding>(_Bindings);
+
+	VkDescriptorSetLayoutCreateInfo descriptorSetLayoutCreateInfo{};
+	descriptorSetLayoutCreateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+	descriptorSetLayoutCreateInfo.bindingCount = static_cast<uint32_t>(m_LayoutBinding.size());
+	descriptorSetLayoutCreateInfo.pBindings = m_LayoutBinding.data();
+
+	if (vkCreateDescriptorSetLayout(GlobalFunctionLibrary::GetVulkanDevice()->GetLogicalDevice(), &descriptorSetLayoutCreateInfo, nullptr, &m_DescriptorSetLayout) != VK_SUCCESS)
+	{
+		throw std::runtime_error("failed to create descriptor set layout!");
+	}
 }

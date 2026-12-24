@@ -73,8 +73,6 @@ public:
 
 	void Bind(VkCommandBuffer _CommandBuffer);
 
-	static void EnableAlphaBlending(PipelineConfigInfo& _ConfigInfo);
-
 private:
 
 	// --------------------------------------------------------------------
@@ -104,8 +102,7 @@ private:
 	std::vector<VkDescriptorSetLayoutBinding> m_LayoutBinding;
 
 	void CreateDescriptorSetLayout(const std::vector<VkDescriptorSetLayoutBinding>& _Bindings);
-	void CreatePipeline(const std::vector<VkPipelineShaderStageCreateInfo>& _ShaderStagesCreateInfo, const PipelineConfigInfo& _ConfigInfo);
-	PipelineConfigInfo CreatePipelineConfigInfo(const ShaderSettings& _ShaderSettings);
+	void CreatePipeline(const std::vector<VkPipelineShaderStageCreateInfo>& _ShaderStagesCreateInfo, const ShaderSettings& _ShaderSettings);
 
 };
 
